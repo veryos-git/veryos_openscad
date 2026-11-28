@@ -6,7 +6,8 @@
 // The folds are the creases of that picture's step 6: the thirds, upright and level;
 // both diagonals, corner to corner; and in each square in the middle of an edge one
 // slanted fold, all four turning the same way, as a pinwheel does. The middle square is
-// the letter's face, the four corner squares become the star's points.
+// the letter's face, the four corner squares become the star's points. The diagonals'
+// cross in the middle square is left out unless asked for: the fold seems to do without.
 //
 // The outline is one solid line. The folds are dashes, each a line of its own, cut from
 // crossing to crossing: every piece starts and ends with a gap, so no dash lies where
@@ -19,6 +20,8 @@ import { f_a_a_a_n__dash } from './flextangle.module.js';
 let o_setting__default = {
     // A4's short side less the place's 10 mm at the bottom and as much at the top
     n_mm__square: 190,
+    // the diagonals through the middle square too, the letter's face
+    b_middle_cross: false,
     n_mm__dash: 0.5,
     n_mm__gap: 5,
     b_logo: true
@@ -42,9 +45,10 @@ let f_o_letter = function(o_setting){
         ...[1, 2].flatMap(function(n_k){
             return [...f_a_a_a_n([[n_k, 0], [n_k, 1], [n_k, 2], [n_k, 3]]), ...f_a_a_a_n([[0, n_k], [1, n_k], [2, n_k], [3, n_k]])];
         }),
-        // the diagonals, through the middle
-        ...f_a_a_a_n([[0, 0], [1, 1], [1.5, 1.5], [2, 2], [3, 3]]),
-        ...f_a_a_a_n([[3, 0], [2, 1], [1.5, 1.5], [1, 2], [0, 3]]),
+        // the diagonals in the corner squares
+        ...f_a_a_a_n([[0, 0], [1, 1]]), ...f_a_a_a_n([[2, 2], [3, 3]]), ...f_a_a_a_n([[3, 0], [2, 1]]), ...f_a_a_a_n([[1, 2], [0, 3]]),
+        // and in the middle square, cut at the middle
+        ...(o_setting.b_middle_cross ? [...f_a_a_a_n([[1, 1], [1.5, 1.5], [2, 2]]), ...f_a_a_a_n([[2, 1], [1.5, 1.5], [1, 2]])] : []),
         // the pinwheel: top, right, bottom, left
         ...f_a_a_a_n([[1, 1], [2, 0]]), ...f_a_a_a_n([[2, 1], [3, 2]]), ...f_a_a_a_n([[2, 2], [1, 3]]), ...f_a_a_a_n([[1, 2], [0, 1]])
     ];

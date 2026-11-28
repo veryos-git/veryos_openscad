@@ -14,6 +14,7 @@ let o_s_html = {
         <div class="group">
             <h2>Square</h2>
             <label class="row"><span title="The square's side. Folded, the letter is a third of it">Side</span><span class="field"><input type="number" name="n_mm__square" min="30" max="1000" step="0.5" required><i>mm</i></span></label>
+            <label class="row"><span title="The diagonals through the middle square too, the letter's face, as the diagram creases them. The fold seems to do without them">Cross in the middle square</span><input type="checkbox" class="switch" name="b_middle_cross"></label>
             <p class="note" id="el_letter"></p>
         </div>
         <div class="group">

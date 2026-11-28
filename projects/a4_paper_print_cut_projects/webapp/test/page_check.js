@@ -1761,9 +1761,16 @@ try{
     }
     await f_step('pattern');
     o_letter = await f_o_letter__page();
-    f_check('step Square: the folded letter a third of the side; the folds\' 268 dashes of 0.5 mm, 5 apart, are the module\'s', o_letter.s_letter === 'Folded, the letter is 63.33 × 63.33 mm, as large as the middle square.'
-        && o_letter.s_d__fold === f_s_svg({ ...o_letter.o_setting, b_sheet_dot: false }, 'front').match(/id="front_fold"[^>]* d="([^"]*)"/)[1] && o_letter.s_d__fold.split('M').length - 1 === 268, [o_letter.s_letter, o_letter.s_d__fold.slice(0, 60)]);
+    f_check('step Square: the folded letter a third of the side; no cross in the middle square; the folds\' 240 dashes of 0.5 mm, 5 apart, are the module\'s', o_letter.s_letter === 'Folded, the letter is 63.33 × 63.33 mm, as large as the middle square.'
+        && await o_page.f_v(`document.getElementById('el_panel').elements.b_middle_cross.checked === false`)
+        && o_letter.s_d__fold === f_s_svg({ ...o_letter.o_setting, b_sheet_dot: false }, 'front').match(/id="front_fold"[^>]* d="([^"]*)"/)[1] && o_letter.s_d__fold.split('M').length - 1 === 240, [o_letter.s_letter, o_letter.s_d__fold.slice(0, 60)]);
     if(Deno.args[0]){ await o_page.f_screenshot(`${Deno.args[0]}/preview_origami_letter.png`); }
+    await o_page.f_click_on('[name=b_middle_cross]');
+    o_letter = await f_o_letter__page();
+    f_check('Cross in the middle square switched on: 268 dashes, the module\'s', o_letter.o_setting.b_middle_cross === true && o_letter.s_d__fold.split('M').length - 1 === 268
+        && o_letter.s_d__fold === f_s_svg({ ...o_letter.o_setting, b_sheet_dot: false }, 'front').match(/id="front_fold"[^>]* d="([^"]*)"/)[1], [o_letter.o_setting.b_middle_cross, o_letter.s_d__fold.split('M').length - 1]);
+    await o_page.f_click_on('[name=b_middle_cross]');
+    f_check('the cross switched off again', (await f_o_letter__page()).s_d__fold.split('M').length - 1 === 240 && (await f_o_letter__page()).o_setting.b_middle_cross === false);
     await o_page.f_fill('n_mm__square', 90);
     o_letter = await f_o_letter__page();
     f_check('side 90: the square 90 × 90 on the sheet; the corner square too small for the logo, said, and it is left out', f_b_near(f_a_n__outline(o_letter), [10, 10, 90, 90], 0.5) && o_letter.s_letter === 'Folded, the letter is 30 × 30 mm, as large as the middle square.'

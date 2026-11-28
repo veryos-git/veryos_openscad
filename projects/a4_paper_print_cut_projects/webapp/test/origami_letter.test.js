@@ -1,6 +1,6 @@
 // Copyright (C) [Jonas Immanuel Frey] - Licensed under GPL
-// The origami letter: its folds where the diagram has them, in pieces that meet only at
-// their ends, the pinwheel turning one way; the dashes on their folds with their gaps;
+// The origami letter: its folds where the diagram has them, the middle square's cross
+// only when asked for, in pieces that meet only at their ends, the pinwheel turning one way; the dashes on their folds with their gaps;
 // the logo a margin inside its corner; a cutting file of the right size with the square
 // at its place on the sheet, for the defaults and for the ends of the settings' ranges.
 
@@ -22,8 +22,8 @@ let assertAlmostEquals = function(n_a, n_b, n_tolerance, s_message = ''){
 let a_o_setting = [
     o_setting__default,
     { ...o_setting__default, n_mm__square: 30, n_mm__dash: 0.2, n_mm__gap: 0.2 },
-    { ...o_setting__default, n_mm__square: 1000, n_mm__dash: 50, n_mm__gap: 50 },
-    { ...o_setting__default, n_mm__square: 123.5, n_mm__dash: 1.4, n_mm__gap: 3.9, b_logo: false },
+    { ...o_setting__default, n_mm__square: 1000, b_middle_cross: true, n_mm__dash: 50, n_mm__gap: 50 },
+    { ...o_setting__default, n_mm__square: 123.5, b_middle_cross: true, n_mm__dash: 1.4, n_mm__gap: 3.9, b_logo: false },
     // a corner square of 32: the logo and its margins need 34.2
     { ...o_setting__default, n_mm__square: 96 }
 ];
@@ -56,13 +56,14 @@ for(let o_setting of a_o_setting){
     let n_c = n_s / 3;
     let o_letter = f_o_letter(o_setting);
     let a_a_a_n = o_letter.a_a_a_n__fold;
+    let b_cross = o_setting.b_middle_cross;
 
-    Deno.test(`${s_name}: the outline is the square, 24 pieces of fold of the diagram's lengths, inside it`, function(){
+    Deno.test(`${s_name}: the outline is the square, 20 pieces of fold of the diagram's lengths, 24 with the middle's cross, inside it`, function(){
         assert(String(o_letter.a_a_n__outline) === String([[0, 0], [n_s, 0], [n_s, n_s], [0, n_s]]), 'the outline');
-        assert(a_a_a_n.length === 24, `${a_a_a_n.length} pieces`);
+        assert(a_a_a_n.length === (b_cross ? 24 : 20), `${a_a_a_n.length} pieces`);
         let a_n_len = a_a_a_n.map(function([a_n_p, a_n_q]){ return Math.hypot(a_n_q[0] - a_n_p[0], a_n_q[1] - a_n_p[1]); });
-        // 12 thirds, 4 diagonals of the corner squares, 4 half diagonals in the middle square, 4 of the pinwheel
-        for(let [n_len, n_count] of [[n_c, 12], [n_c * Math.SQRT2, 8], [n_c * Math.SQRT2 / 2, 4]]){
+        // 12 thirds, 4 diagonals of the corner squares, 4 of the pinwheel, with the cross 4 half diagonals in the middle square
+        for(let [n_len, n_count] of [[n_c, 12], [n_c * Math.SQRT2, 8], [n_c * Math.SQRT2 / 2, b_cross ? 4 : 0]]){
             assert(a_n_len.filter(function(n){ return Math.abs(n - n_len) < 1e-9; }).length === n_count, `${n_count} of ${n_len}`);
         }
         for(let a_n of a_a_a_n.flat()){ assert(a_n[0] >= -1e-9 && a_n[0] <= n_s + 1e-9 && a_n[1] >= -1e-9 && a_n[1] <= n_s + 1e-9, `${a_n} outside`); }
@@ -85,8 +86,8 @@ for(let o_setting of a_o_setting){
         assert(f_s(f_a_a_a_n(function([n_x, n_y]){ return [n_s - n_x, n_y]; })) !== f_s(a_a_a_n), 'left for right');
         // the top edge's: from the middle square's top left corner up to the top edge's second third, as the diagram's step 5 has it
         assert(f_s(a_a_a_n).includes(f_s([[[n_c, n_c], [2 * n_c, 0]]])), 'the top edge\'s slanted fold');
-        // each square in the middle of an edge has one slanted fold, the corner squares and the middle square their diagonals
-        for(let [n_i, n_j, n_slant] of [[1, 0, 1], [2, 1, 1], [1, 2, 1], [0, 1, 1], [0, 0, 1], [2, 0, 1], [2, 2, 1], [0, 2, 1], [1, 1, 4]]){
+        // each square in the middle of an edge has one slanted fold, the corner squares their diagonal, the middle square its cross if asked for
+        for(let [n_i, n_j, n_slant] of [[1, 0, 1], [2, 1, 1], [1, 2, 1], [0, 1, 1], [0, 0, 1], [2, 0, 1], [2, 2, 1], [0, 2, 1], [1, 1, b_cross ? 4 : 0]]){
             let n_count = a_a_a_n.filter(function([a_n_p, a_n_q]){
                 let a_n_m = [(a_n_p[0] + a_n_q[0]) / 2, (a_n_p[1] + a_n_q[1]) / 2];
                 return a_n_p[0] !== a_n_q[0] && a_n_p[1] !== a_n_q[1] && a_n_m[0] > n_i * n_c && a_n_m[0] < (n_i + 1) * n_c && a_n_m[1] > n_j * n_c && a_n_m[1] < (n_j + 1) * n_c;
@@ -160,22 +161,23 @@ for(let o_setting of a_o_setting){
 
     Deno.test(`${s_name}: a match snaps to every place where folds meet, each once`, function(){
         let a_a_n = f_a_a_n__anchor(o_setting);
-        // the 4 × 4 places of the thirds and the middle
-        assert(a_a_n.length === 17, `${a_a_n.length} places`);
+        // the 4 × 4 places of the thirds, and the middle where the cross meets there
+        assert(a_a_n.length === (b_cross ? 17 : 16), `${a_a_n.length} places`);
         for(let n_i = 0; n_i <= 3; n_i++){
             for(let n_j = 0; n_j <= 3; n_j++){
                 assert(a_a_n.filter(function(a_n){ return f_b_same(a_n, [n_i * n_c, n_j * n_c]); }).length === 1, `${n_i} ${n_j}`);
             }
         }
-        assert(a_a_n.some(function(a_n){ return f_b_same(a_n, [n_s / 2, n_s / 2]); }), 'the middle');
+        assert(a_a_n.some(function(a_n){ return f_b_same(a_n, [n_s / 2, n_s / 2]); }) === b_cross, 'the middle');
     });
 }
 
-Deno.test('the defaults: 190 mm on A4, dash 0.5 and gap 5 as the brief asks, 268 dashes, the logo in, the square 10 from the sheet\'s left, bottom and top', function(){
+Deno.test('the defaults: 190 mm on A4, no cross in the middle square, dash 0.5 and gap 5 as the brief asks, 240 dashes, 268 with the cross, the logo in, the square 10 from the sheet\'s left, bottom and top', function(){
     let o = o_setting__default;
-    assert(o.n_mm__square === 190 && o.n_mm__dash === 0.5 && o.n_mm__gap === 5 && o.b_logo && o.n_mm__sheet_x === 297 && o.n_mm__sheet_y === 210, JSON.stringify(o));
+    assert(o.n_mm__square === 190 && !o.b_middle_cross && o.n_mm__dash === 0.5 && o.n_mm__gap === 5 && o.b_logo && o.n_mm__sheet_x === 297 && o.n_mm__sheet_y === 210, JSON.stringify(o));
     // a third 63.33: 10 dashes; a corner's diagonal 89.57: 15; half the middle's 44.78: 7
-    assert(f_a_o_line(o).find(function(o_line){ return o_line.s_name === 'fold'; }).a_a_o_seg.length === 12 * 10 + 8 * 15 + 4 * 7, 'dashes');
+    let f_n_dash = function(o_setting){ return f_a_o_line(o_setting).find(function(o_line){ return o_line.s_name === 'fold'; }).a_a_o_seg.length; };
+    assert(f_n_dash(o) === 12 * 10 + 8 * 15 && f_n_dash({ ...o, b_middle_cross: true }) === 12 * 10 + 8 * 15 + 4 * 7, 'dashes');
     let s_svg = f_s_svg(o, 'front');
     assert(s_svg.includes('id="front_outline" fill="none" stroke="#000000" stroke-width="0.2" d="M 10 10 L 200 10 L 200 200 L 10 200 Z"/>'), 'the outline on the sheet');
     assert(s_svg.includes('id="front_logo"'), 'the logo');
