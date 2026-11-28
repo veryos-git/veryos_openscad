@@ -16,10 +16,13 @@
 import { join, resolve } from 'node:path';
 
 let n_port = Number(Deno.args[0] ?? 8778);
-let s_path__root = decodeURI(new URL('.', import.meta.url).pathname);
+// this folder as the system writes it: C:\... on Windows, where a URL's path is /C:/...
+let s_path__root = import.meta.dirname;
 let s_path__project = resolve(Deno.args[1] ?? join(s_path__root, 'project'));
 // A project's name is its folder's name, so it must not be able to leave project/.
 let o_regex__name = /^[\p{L}\p{N}_](?:[\p{L}\p{N} _-]{0,62}[\p{L}\p{N}_-])?$/u;
+// Names Windows keeps for its devices: no folder can have them there, so no new project does anywhere.
+let o_regex__name__windows = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$/iu;
 let a_s_sheet = ['front', 'back'];
 // A picture file's name as the settings have it; its file in the folder has the ending of its kind too.
 let o_regex__file = /^[a-z0-9_]{1,40}$/;
@@ -138,6 +141,7 @@ let f_o_response__project = async function(o_request, s_name){
     let s_path = f_s_path__of_project(s_name);
     let s_method = o_request.method;
     if(s_method === 'POST'){
+        if(o_regex__name__windows.test(s_name)){ throw f_o_error(`“${s_name}” is a name Windows keeps for a device: choose another.`); }
         let o_design = await f_o_design__sent(o_request);
         try{
             await Deno.mkdir(s_path);

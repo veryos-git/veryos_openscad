@@ -1087,6 +1087,10 @@ try{
         o_answer = await f_o_answer(`/api/project/${s_name}`, o_option__json);
         f_check(`a name that could leave the folder or is too long is refused: ${s_name.slice(0, 20)}`, o_answer.n_status === 400 && o_answer.v.s_message.includes('is not a valid name'), [o_answer.n_status, o_answer.v]);
     }
+    for(let s_name of ['CON', 'nul', 'Com1', 'LPT¹']){
+        o_answer = await f_o_answer(`/api/project/${encodeURIComponent(s_name)}`, o_option__json);
+        f_check(`a name Windows keeps for a device is refused for a new project: ${s_name}`, o_answer.n_status === 400 && o_answer.v.s_message === `“${s_name}” is a name Windows keeps for a device: choose another.`, [o_answer.n_status, o_answer.v]);
+    }
     o_answer = await f_o_answer('/api/project/By%20hand', o_option__json);
     f_check('a new project by POST: its settings alone are kept', o_answer.n_status === 201 && JSON.stringify(await f_o_kept('By hand')) === '{"o_setting":{"n_window":3}}', [o_answer.n_status, o_answer.v]);
     f_check('a second POST of the name, a PUT of a name that is not there, a body without settings: refused',
