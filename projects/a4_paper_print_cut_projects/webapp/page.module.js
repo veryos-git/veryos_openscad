@@ -16,9 +16,10 @@ import { el } from './dom.module.js';
 import { a_o_kind, f_o_kind } from './kind.module.js';
 import { o_part as o_part__calendar } from './calendar.page.module.js';
 import { o_part as o_part__flextangle } from './flextangle.page.module.js';
+import { o_part as o_part__origami_letter } from './origami_letter.page.module.js';
 
 // every kind's part of the page, by the kind's name
-let o_o_part = { calendar: o_part__calendar, flextangle: o_part__flextangle };
+let o_o_part = { calendar: o_part__calendar, flextangle: o_part__flextangle, origami_letter: o_part__origami_letter };
 // named from when the app made advent calendars alone: what a browser kept then is still there
 let s_key__storage = 'paper_advent_calendar';
 // the sheets a pattern can have; which of them it has is its kind's a_o_sheet

@@ -6,11 +6,12 @@
 // stretched and skewed with the pointer, a match by four points, the print measured from Chrome's PDF, the
 // print's pages as PDF and PNG files read back, the cutting files; projects saved,
 // opened, changed and deleted, looked up in the server's folder. All that with an
-// advent calendar; then a flextangle, the other kind of pattern: its own steps and
+// advent calendar; then a flextangle, another kind of pattern: its own steps and
 // fields, its one sheet, pictures, print and files, and back and forth between the
-// kinds; the home page at the first start, and with a project on screen. Needs google-chrome
+// kinds; the home page at the first start, and with a project on screen; an origami
+// letter, the third kind: its steps, fields, lines and file. Needs google-chrome
 // and pdftoppm; the app is served on port 8779, its projects kept in a folder of the run.
-// With a folder as argument the readme's five pictures of the app are saved there:
+// With a folder as argument the readme's six pictures of the app are saved there:
 // deno task check .
 
 import { f_a_o_window, f_o_door } from '../calendar.module.js';
@@ -186,9 +187,9 @@ try{
     await f_until(`document.getElementById('el_home_note').textContent !== ''`);
     let o_home = await f_o_home();
     f_check('the first start: the home page and no project, in the bar the logo and the app\'s name alone', o_home.s_view === 'home' && o_home.s_hash === '' && o_home.b_home && !o_home.b_app && o_home.s_bar === 'el_logo,el_home_title' && o_home.s_title === 'VeryOS print and cut', o_home);
-    f_check('a new project of each kind, named with what it is; nothing on screen to go on with, no saved project', String(o_home.a_o_kind.map(f_s_card)) === 'Advent calendar | Two sheets of card: a front with windows and doors, a back behind it,Flextangle | One sheet: a ring of six tetrahedra that turns through its own middle'
+    f_check('a new project of each kind, named with what it is; nothing on screen to go on with, no saved project', String(o_home.a_o_kind.map(f_s_card)) === 'Advent calendar | Two sheets of card: a front with windows and doors, a back behind it,Flextangle | One sheet: a ring of six tetrahedra that turns through its own middle,Origami letter | One square sheet: folds into a pinwheel star, then into a letter a third its size'
         && !o_home.b_screen && o_home.a_o_now.length === 0 && o_home.a_o_project.length === 0 && o_home.s_note.startsWith('None yet.') && !o_home.s_question, o_home);
-    f_check('each kind\'s card draws its pattern where it lies on the sheet: the calendar 277 × 190, the net 248 × 100, 10 from the left and the bottom', f_b_near(o_home.a_o_kind[0].a_n_ratio, f_a_n_ratio__box(277, 190), 0.01) && f_b_near(o_home.a_o_kind[1].a_n_ratio, f_a_n_ratio__box(248, 100), 0.01), o_home.a_o_kind);
+    f_check('each kind\'s card draws its pattern where it lies on the sheet: the calendar 277 × 190, the net 248 × 100, the letter 190 × 190, 10 from the left and the bottom', f_b_near(o_home.a_o_kind[0].a_n_ratio, f_a_n_ratio__box(277, 190), 0.01) && f_b_near(o_home.a_o_kind[1].a_n_ratio, f_a_n_ratio__box(248, 100), 0.01) && f_b_near(o_home.a_o_kind[2].a_n_ratio, f_a_n_ratio__box(190, 190), 0.01), o_home.a_o_kind);
     f_check('no name of an element twice in the page: the cards\' lines have none', o_home.a_s_id__twice.length === 0, o_home.a_s_id__twice);
     await f_press_home('el_home_kind', 'Advent calendar');
     o_home = await f_o_home();
@@ -932,7 +933,7 @@ try{
     f_check('in the bar: Project, not saved, marked as having changes; its panel closed', o_project.s_title === 'not saved' && o_project.b_dirty && !o_project.b_shown && await o_page.f_v(`document.querySelector('#el_project_box summary').textContent`) === 'Projectnot saved', o_project);
     await f_show_projects();
     o_project = await f_o_project();
-    f_check('opened: a name to give, Save and a new project of each kind, no saved projects yet', o_project.b_shown && o_project.s_name === '' && o_project.s_state === 'Not saved yet' && o_project.s_tool === 'Save,Advent calendar,Flextangle' && String(o_project.a_s_row) === 'None yet.', o_project);
+    f_check('opened: a name to give, Save and a new project of each kind, no saved projects yet', o_project.b_shown && o_project.s_name === '' && o_project.s_state === 'Not saved yet' && o_project.s_tool === 'Save,Advent calendar,Flextangle,Origami letter' && String(o_project.a_s_row) === 'None yet.', o_project);
     let a_n__panel_box = await o_page.f_v(`(function(){ let o = document.getElementById('el_project').getBoundingClientRect(); return [o.left, o.top, o.right, o.bottom]; })()`);
     f_check('the panel lies in the window', a_n__panel_box[0] >= 0 && a_n__panel_box[2] <= 1500 && a_n__panel_box[3] <= 950 && a_n__panel_box[3] - a_n__panel_box[1] > 100, a_n__panel_box);
     await f_press('Save');
@@ -994,7 +995,7 @@ try{
     f_check('another project opened over unsaved changes: asks first', o_project.s_question === '“Second” has unsaved changes.' && o_project.s_tool === 'Save first,Discard,Cancel' && o_project.s_title === 'Second', o_project);
     await f_press('Cancel');
     o_project = await f_o_project();
-    f_check('Cancel: all as it was', o_project.s_tool === 'Save,Advent calendar,Flextangle' && o_project.s_title === 'Second' && o_project.b_dirty && (await f_o_state()).o_setting.n_window === 6, o_project);
+    f_check('Cancel: all as it was', o_project.s_tool === 'Save,Advent calendar,Flextangle,Origami letter' && o_project.s_title === 'Second' && o_project.b_dirty && (await f_o_state()).o_setting.n_window === 6, o_project);
     await f_press('open', 'Winter 2026');
     await f_press('Save first');
     await f_until(`document.getElementById('el_project_title').textContent === 'Winter 2026' && document.querySelectorAll('.sheet.has_picture').length === 2`);
@@ -1735,6 +1736,52 @@ try{
     f_check('400 wide: the cards one under the other, nothing wider than the window', o_home.a_n__window[1] <= 400 && o_home.a_n__window[2] <= o_home.a_n__window[3] && o_home.a_o_project.every(function(o_card){ return o_card.a_n__card[0] === o_home.a_o_kind[0].a_n__card[0]; })
         && o_home.a_o_kind[1].a_n__card[1] > o_home.a_o_kind[0].a_n__card[1], o_home.a_n__window);
     await o_page.f_size(1500, 950);
+
+    // ---- the third kind: an origami letter, from the home page
+    let f_o_letter__page = async function(){
+        return { ...await f_o_flex(), s_size: await o_page.f_v(`document.getElementById('el_letter_size')?.textContent ?? null`), s_letter: await o_page.f_v(`document.getElementById('el_letter')?.textContent ?? null`),
+            s_d__fold: await o_page.f_v(`document.querySelector('.sheet.shown #front_fold')?.getAttribute('d') ?? ''`) };
+    };
+    await f_press_home('el_home_kind', 'Origami letter');
+    await f_until(`document.getElementById('el_kind').textContent === 'Origami letter'`);
+    let o_letter = await f_o_letter__page();
+    f_check('Origami letter from the home page, over a saved flextangle without changes: no question, named in the bar, step 2 is Square, the first step open, one sheet, its settings of the first start', o_letter.s_kind === 'Origami letter' && o_letter.s_step === '1Paper,2Square,3Picture,4Cuts,5Print and cut' && o_letter.s_step__open === 'paper'
+        && o_letter.s_sheet === 'front' && o_letter.n_choice === 0 && JSON.stringify(o_letter.o_setting) === JSON.stringify(f_o_setting__default('origami_letter')), o_letter);
+    a_s_name__missing = await o_page.f_v(`${JSON.stringify(Object.keys(f_o_setting__default('origami_letter')))}.filter(function(s_name){ return !document.getElementById('el_panel').elements[s_name]; })`);
+    f_check('every setting of it has a field but the kind and the pictures; nothing of the flextangle is left in the page', String(a_s_name__missing) === 's_kind,a_o_picture__front,a_o_picture__back'
+        && await o_page.f_v(`!document.getElementById('el_net_size') && !document.getElementById('el_panel').elements.n_mm__base`), a_s_name__missing);
+    f_check('step Paper: the square\'s size, and what its place leaves', o_letter.s_size === 'Size 190 × 190 mm, the square\'s side: step 2, Square.' && o_letter.s_place === 'That leaves 97 mm to the sheet\'s right edge and 10 mm to its top.' && o_letter.s_status === '', [o_letter.s_size, o_letter.s_place, o_letter.s_status]);
+    f_check('the sheet shows the square: the paper\'s corners, folds, logo, the outline last, 190 × 190 mm, 10 from the sheet\'s left and bottom', o_letter.s_id === 'front_sheet,front_fold,front_logo,front_outline'
+        && f_b_near(f_a_n__outline(o_letter), [10, 10, 190, 190], 0.5), [o_letter.s_id, f_a_n__round(f_a_n__outline(o_letter))]);
+    f_check('Line colours: 5 kinds of line', await o_page.f_v(`document.querySelectorAll('#el_legend li').length`) === 5);
+    for(let s_step of ['pattern', 'picture', 'cut', 'output', 'paper']){
+        await f_step(s_step);
+        o_letter = await f_o_letter__page();
+        f_check(`origami letter, step ${s_step}: its settings alone, nothing to scroll sideways`, o_letter.s_step__open === s_step && o_letter.a_n__panel_scroll[0] <= o_letter.a_n__panel_scroll[1] && o_letter.a_n__window[2] <= o_letter.a_n__window[0] && o_letter.a_n__window[3] <= o_letter.a_n__window[1], o_letter.a_n__window);
+    }
+    await f_step('pattern');
+    o_letter = await f_o_letter__page();
+    f_check('step Square: the folded letter a third of the side; the folds\' 268 dashes of 0.5 mm, 5 apart, are the module\'s', o_letter.s_letter === 'Folded, the letter is 63.33 × 63.33 mm, as large as the middle square.'
+        && o_letter.s_d__fold === f_s_svg({ ...o_letter.o_setting, b_sheet_dot: false }, 'front').match(/id="front_fold"[^>]* d="([^"]*)"/)[1] && o_letter.s_d__fold.split('M').length - 1 === 268, [o_letter.s_letter, o_letter.s_d__fold.slice(0, 60)]);
+    if(Deno.args[0]){ await o_page.f_screenshot(`${Deno.args[0]}/preview_origami_letter.png`); }
+    await o_page.f_fill('n_mm__square', 90);
+    o_letter = await f_o_letter__page();
+    f_check('side 90: the square 90 × 90 on the sheet; the corner square too small for the logo, said, and it is left out', f_b_near(f_a_n__outline(o_letter), [10, 10, 90, 90], 0.5) && o_letter.s_letter === 'Folded, the letter is 30 × 30 mm, as large as the middle square.'
+        && o_letter.s_fold === 'The corner square is too small for the logo: left out.' && o_letter.s_id === 'front_sheet,front_fold,front_outline', [f_a_n__round(f_a_n__outline(o_letter)), o_letter.s_fold, o_letter.s_id]);
+    await o_page.f_fill('n_mm__square', 190);
+    await f_step('cut');
+    await o_page.f_fill('n_mm__dash', 1);
+    await o_page.f_fill('n_mm__gap', 4);
+    o_letter = await f_o_letter__page();
+    f_check('step Cuts, dash 1, gap 4: the sheet\'s folds are the module\'s', o_letter.s_d__fold === f_s_svg({ ...o_letter.o_setting, b_sheet_dot: false }, 'front').match(/id="front_fold"[^>]* d="([^"]*)"/)[1] && o_letter.o_setting.n_mm__dash === 1 && o_letter.o_setting.n_mm__gap === 4 && o_letter.s_fold === '', o_letter.s_d__fold.slice(0, 60));
+    await o_page.f_fill('n_mm__dash', 0.5);
+    await o_page.f_fill('n_mm__gap', 5);
+    await f_step('output');
+    o_letter = await f_o_letter__page();
+    let a_n__svg__letter = await o_page.f_a_n__download('#el_download__front', 'origami_letter_190mm_veryos.svg');
+    let s_svg__letter = a_n__svg__letter ? new TextDecoder().decode(a_n__svg__letter) : '';
+    f_check('step Print and cut: PDF, PNG and SVG; the SVG, origami_letter_190mm_veryos.svg, is the file the module makes of the first start\'s settings, the sheet\'s size', o_letter.s_button === 'PDF,PNG,SVG'
+        && s_svg__letter === f_s_svg(f_o_setting__default('origami_letter'), 'front') && s_svg__letter.includes('width="297mm" height="210mm"') && s_svg__letter.includes('<title>VeryOS origami letter</title>'), [o_letter.s_button, s_svg__letter.slice(0, 200)]);
 
     // what a browser kept before there were kinds of pattern: a calendar, its lines 0.2 wide
     await o_page.f_v(`(function(){

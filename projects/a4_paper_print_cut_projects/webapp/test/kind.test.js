@@ -18,8 +18,8 @@ let assertAlmostEquals = function(n_a, n_b, n_tolerance, s_message = ''){
     if(!(Math.abs(n_a - n_b) <= n_tolerance)){ throw new Error(`${s_message} ${n_a} is not ${n_b} within ${n_tolerance}`); }
 };
 
-Deno.test('the kinds: a calendar and a flextangle, each under its own name; a name that is none is a calendar', function(){
-    assert(String(a_o_kind.map(function(o_kind){ return o_kind.s_kind; })) === 'calendar,flextangle', 'the kinds');
+Deno.test('the kinds: a calendar, a flextangle and an origami letter, each under its own name; a name that is none is a calendar', function(){
+    assert(String(a_o_kind.map(function(o_kind){ return o_kind.s_kind; })) === 'calendar,flextangle,origami_letter', 'the kinds');
     for(let o_kind of a_o_kind){ assert(f_o_kind(o_kind.s_kind) === o_kind, o_kind.s_kind); }
     // settings kept before there were kinds name none
     assert(f_o_kind(undefined).s_kind === 'calendar' && f_o_kind('lantern').s_kind === 'calendar', 'no kind');

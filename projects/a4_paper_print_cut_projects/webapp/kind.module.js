@@ -26,8 +26,9 @@
 
 import { o_kind as o_kind__calendar } from './calendar.module.js';
 import { o_kind as o_kind__flextangle } from './flextangle.module.js';
+import { o_kind as o_kind__origami_letter } from './origami_letter.module.js';
 
-let a_o_kind = [o_kind__calendar, o_kind__flextangle];
+let a_o_kind = [o_kind__calendar, o_kind__flextangle, o_kind__origami_letter];
 // A kind by its name. Settings kept before there were kinds name none: a calendar.
 let f_o_kind = function(s_kind){
     return a_o_kind.find(function(o_kind){ return o_kind.s_kind === s_kind; }) ?? o_kind__calendar;

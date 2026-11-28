@@ -1,10 +1,12 @@
 # Paper print and cut projects
 
-One webapp for things made of a printed and then cut sheet of paper. A project is a sheet of paper (A4, A3, any size), a cut pattern on it, and pictures laid on the pattern: the pictures are printed, then a paper cutter cuts the printed sheet by the pattern's SVG, at the very place the print has it. The pattern is one of two kinds: an advent calendar or a flextangle. It unites the former projects `paper_advent_calendar` and `paper_folding_shape` (the flextangle app). Goals: `advent_calendar/readme_hgc.md`, `advent_calendar/software_improvements_decoration_drawing/readme_hgc.md`, `flextangle/readme_hgc.md`. **No sheet was printed and then cut yet: the fit of print and cut is untried.** The user's files of a cut flextangle are in `flextangle/`.
+One webapp for things made of a printed and then cut sheet of paper. A project is a sheet of paper (A4, A3, any size), a cut pattern on it, and pictures laid on the pattern: the pictures are printed, then a paper cutter cuts the printed sheet by the pattern's SVG, at the very place the print has it. The pattern is one of three kinds: an advent calendar, a flextangle or an origami letter. It unites the former projects `paper_advent_calendar` and `paper_folding_shape` (the flextangle app). Goals: `advent_calendar/readme_hgc.md`, `advent_calendar/software_improvements_decoration_drawing/readme_hgc.md`, `flextangle/readme_hgc.md`, `square_origiami_paper_letter/readme_hgc.md`. **No sheet was printed and then cut yet: the fit of print and cut is untried.** The user's files of a cut flextangle are in `flextangle/`.
 
 ![the app at step 3, Picture: an advent calendar, a test picture on the front sheet, the pointer moves it](preview.png)
 
 ![a flextangle at step 3: three test pictures on the net](preview_flextangle.png)
+
+![an origami letter at step 2, Square: the folds as dashes, the logo in the top left corner](preview_origami_letter.png)
 
 ![the home page: the project on screen, a new project of each kind, the saved projects](preview_home.png)
 
@@ -13,7 +15,7 @@ One webapp for things made of a printed and then cut sheet of paper. A project i
 | `deno task start` in `a4_paper_print_cut_projects/`, then http://127.0.0.1:8778 | the app's home page; reachable from this computer only. The port is the former calendar app's: stop that one first. What the browser kept of the calendar app is on the home page under `On screen` |
 | `deno task start 8779` | on another port |
 | `deno task test` | the checks of the geometry, see Checks |
-| `deno task check` | the checks of the page in headless Chrome, on port 8779; needs `google-chrome` and `pdftoppm`. `deno task check .` also saves the five pictures of the app anew |
+| `deno task check` | the checks of the page in headless Chrome, on port 8779; needs `google-chrome` and `pdftoppm`. `deno task check .` also saves the six pictures of the app anew |
 
 Needs [Deno](https://deno.com) and a browser. The page does all the work itself but for the saved projects, which the app's server keeps as folders in `webapp/project/`; from any other static web server `webapp/` runs without them. What is on screen stays in the browser as well (local storage, IndexedDB): a reload keeps it, saved or not.
 
@@ -22,22 +24,23 @@ Needs [Deno](https://deno.com) and a browser. The page does all the work itself 
 | `webapp/` | the app; `webapp/project/` the saved projects, not in git until decided |
 | `advent_calendar/` | the calendar's two briefs, the sketches and a photo of a bought calendar (pictures not in git) |
 | `flextangle/` | the flextangle's brief, `rotation_check.py`, `inspiration/` (template and photos from the web, not in git), and the user's files: two SVGs of the former app, two Bambu Suite projects of them (`.lac`: Bambu Lab A2L, 250 g cardstock, with G-code), a capture of Suite, and `pattern.png`, a scan of a cut flextangle drawn on by hand (not in git) |
+| `square_origiami_paper_letter/` | the origami letter's brief, `inspiration/` (the folding diagram and a photo of a letter, from the web, not in git), and `origami_letter_190mm_veryos.svg`: the app's cutting file at the first start's settings, A4 landscape |
 | `../paper_advent_calendar/` | the former calendar app, still there on 2026-11-27 because its server was running from it; all of it is in here |
 
 ## Kinds of pattern
 
-| | Advent calendar | Flextangle |
-|---|---|---|
-| Is | two sheets of card: a front with windows and doors, a back glued behind it | one sheet: a ring of six tetrahedra that turns through its own middle (a kaleidocycle) |
-| Sheets | front, back | one |
-| Size | set, 277 × 190 mm by default | follows from its triangles, 248 × 100 mm by default |
-| Step 2 | Windows: grid, shapes and doors, one window's own values | Shape: triangle base and height, end tab |
-| Step 4, Cuts | bridges, fold dashes, marks on the back, logo, calendar's edge | fold dash and gap, logo |
-| Pointer in step 2 | chooses and moves windows | nothing |
-| Pictures loaded together land | on the windows, the first on window 1 | spread over the net in a grid |
-| Said to be wrong about pictures | front: a part of the calendar or its bleed left blank; back: a window left blank | nothing: tabs and triangles need no picture |
-| A match snaps to | the calendar's corners and middle, every window's middle, box and opening | the box's corners and middle, every corner of a triangle and of a tab |
-| Files | `advent_calendar_front_veryos.svg`, `…_back_…`, `.pdf`, `.png` | `flextangle_40mm_veryos.svg`, `.pdf`, `.png`, with the base in the name |
+| | Advent calendar | Flextangle | Origami letter |
+|---|---|---|---|
+| Is | two sheets of card: a front with windows and doors, a back glued behind it | one sheet: a ring of six tetrahedra that turns through its own middle (a kaleidocycle) | one square sheet: folds into a pinwheel star, then into a letter a third its size |
+| Sheets | front, back | one | one |
+| Size | set, 277 × 190 mm by default | follows from its triangles, 248 × 100 mm by default | set, 190 × 190 mm by default |
+| Step 2 | Windows: grid, shapes and doors, one window's own values | Shape: triangle base and height, end tab | Square: its side |
+| Step 4, Cuts | bridges, fold dashes, marks on the back, logo, calendar's edge | fold dash and gap, logo | fold dash and gap, logo |
+| Pointer in step 2 | chooses and moves windows | nothing | nothing |
+| Pictures loaded together land | on the windows, the first on window 1 | spread over the net in a grid | spread over the square in a grid |
+| Said to be wrong about pictures | front: a part of the calendar or its bleed left blank; back: a window left blank | nothing: tabs and triangles need no picture | nothing |
+| A match snaps to | the calendar's corners and middle, every window's middle, box and opening | the box's corners and middle, every corner of a triangle and of a tab | the box's corners and middle, every place where folds meet |
+| Files | `advent_calendar_front_veryos.svg`, `…_back_…`, `.pdf`, `.png` | `flextangle_40mm_veryos.svg`, `.pdf`, `.png`, with the base in the name | `origami_letter_190mm_veryos.svg`, `.pdf`, `.png`, with the side in the name |
 
 - A project has one kind, chosen when it is started: `Project`, `New project`. The bar's title names it.
 - Whatever the kind: the sheet of paper, the pattern's place on it, pictures, match, print, print files, cutting files, projects.
@@ -55,7 +58,7 @@ Needs [Deno](https://deno.com) and a browser. The page does all the work itself 
 |---|---|
 | Where | the app's bare address, http://127.0.0.1:8778; the project on screen is at `…/#project`. A reload stays where it is, the browser's back button leads from a project home |
 | `On screen` | what the browser has on screen, to go on with: a saved project by its name, said if it has unsaved changes, or `Not saved yet`. Not there for a new project that is as it started |
-| `New project` | a card for each kind of pattern, `Advent calendar`, `Flextangle`: a project of that kind with the settings of the first start |
+| `New project` | a card for each kind of pattern, `Advent calendar`, `Flextangle`, `Origami letter`: a project of that kind with the settings of the first start |
 | `Saved projects` | a card for each: opens it. The open one without changes: the project as it is on screen |
 | A card | the pattern in small, its first sheet with its lines, without pictures; a name; a line about it |
 | With unsaved changes | a new project and a saved one ask first, under `On screen`: `Save first`, `Discard`, `Cancel`. `Save first` of a project without a name leads to the project and its panel, which asks for the name |
@@ -89,7 +92,7 @@ A project is what is on screen, saved under a name: its kind, all settings, the 
 |---|---|
 | The name | letters, digits, spaces, `_` and `-`, 64 at most |
 | `Save`, Enter in the name, Ctrl + S anywhere | what is on screen is saved under the name: the open project again, or a new project under a name that is new, and the open one stays as it was saved. Another saved project's name is refused |
-| `New project`: `Advent calendar`, `Flextangle` | a project of that kind with the settings of the first start, no pictures, step 1 |
+| `New project`: `Advent calendar`, `Flextangle`, `Origami letter` | a project of that kind with the settings of the first start, no pictures, step 1 |
 | A saved project in the list | opens it; under its name its kind, what it is in a few numbers and how many pictures it has. The open one is framed: a click on it brings back what was saved |
 | `×` | deletes it with its folder, after `Delete`. The open one stays on screen, and `Save` brings it back |
 | With unsaved changes | opening another and a new project ask first: `Save first`, `Discard`, `Cancel` |
@@ -116,7 +119,7 @@ Print and cut meet if both put the pattern at the same place of the sheet of pap
 4. In the cutter's software lay the SVG on the sheet corner on corner: with a dot in each corner of the paper the file is as large as the sheet, 297 × 210 by default, and the pattern lies in it where the print has it. Lay the trial sheet on the mat where the software has the sheet, and cut. Without the dots, place the file at the distances the app names under the SVG buttons.
 5. Where the knife runs beside the printed lines, measure how far and enter it as `Shift right` and `Shift up`; print and cut again until it fits.
 6. Print `The pictures` on card, a page for each sheet of the pattern. Cut each with its file, at the same distances.
-7. A calendar: glue the front on the back, edge on edge; no glue behind the doors. A flextangle: see Flextangle, Folding.
+7. A calendar: glue the front on the back, edge on edge; no glue behind the doors. A flextangle: see Flextangle, Folding. An origami letter: see Origami letter, Folding.
 
 | Print dialog | |
 |---|---|
@@ -149,7 +152,7 @@ Print and cut meet if both put the pattern at the same place of the sheet of pap
 | `Front SVG`, `Back SVG`, or `SVG` | | | see SVG; below them each file's size and place for the cutter's software |
 
 - Step 3, Picture: see Pictures on the sheet.
-- The pattern's box: a calendar's is the calendar, a flextangle's the rectangle around its net. Place, bleed, crop marks and a picture's `Middle` are measured by it.
+- The pattern's box: a calendar's is the calendar, a flextangle's the rectangle around its net, a letter's the square. Place, bleed, crop marks and a picture's `Middle` are measured by it.
 
 ## Advent calendar
 
@@ -255,6 +258,40 @@ A net of six columns, each one tetrahedron: four triangles with their base on th
 | Height limit | height ≥ base: below, the tetrahedra run into each other during a turn (0.99: by 1 % of the base, 0.95: 6 %, 0.9: 12 %); at 1.0 six corners meet in the middle, nothing overlaps. `python3 flextangle/rotation_check.py`, about 80 s, needs numpy |
 | Glue tabs | half triangles; rolled, each lies behind half of a bottom triangle |
 
+## Origami letter
+
+A square folded into thirds both ways: the middle square is the letter's face, the four corners become the points of a pinwheel star, which then fold over the middle. The folds are the creases of step 6 of the diagram `square_origiami_paper_letter/inspiration/image.png`; the photo beside it is such a letter, drawn on and half open. Brief: `square_origiami_paper_letter/readme_hgc.md`, "folding lines as dashed small cuts", 0.5 mm cuts 5 mm apart, A4.
+
+| 2 Square | Default | Range | Does |
+|---|---|---|---|
+| Side | 190 mm | 30 to 1000 | the square's side; folded, the letter is a third of it, 63.33 mm by default. 190: A4's short side less the place's 10 mm at the bottom and as much at the top |
+
+| 4 Cuts | Default | Range | Does |
+|---|---|---|---|
+| Dash | 0.5 mm | 0.2 to 50 | length of each cut dash of a fold, the brief's |
+| Gap | 5 mm | 0.2 to 50 | between the dashes, the brief's; at both ends of each piece of fold at least as much |
+| VeryOS logo in a corner | on | | see Logo |
+
+| Folds | Pieces | Length at 190 | Dashes at 0.5 / 5 |
+|---|---|---|---|
+| The thirds, two upright, two level, edge to edge | 12 | 63.33 | 10 each |
+| Both diagonals, corner to corner | 4 in the corner squares, 4 halves in the middle square | 89.57, 44.78 | 15, 7 |
+| In each square in the middle of an edge one slanted fold, from a corner of the middle square out to where the other third's line meets the edge: a pinwheel, the same after a quarter turn | 4 | 89.57 | 15 |
+| All | 24 | | 268 |
+
+- A fold is cut in pieces from crossing to crossing, each piece's dashes in its middle with at least a gap at both ends, as the flextangle's: no dash lies where folds cross or touches the outline.
+- One colour for all folds, no mountain and valley: the diagram creases each fold first, and the collapse folds the paper both ways.
+- The middle square gets its diagonals too, as the diagram has them, though the fold seems to need them in the corner squares only: 28 slits of 0.5 mm in the letter's face, 14 per diagonal. The user's choice, 2026-11-28.
+- A mirrored pinwheel folds as well, the other way round: the sheet may lie printed side up or down in the cutter.
+
+| Folding, read from the diagram, untried | |
+|---|---|
+| 1 | cut the square |
+| 2 | crease every fold both ways, unfold |
+| 3 | lift the four edges along the thirds: the middle square stays flat, the corners rise to points (diagram 7, left) |
+| 4 | twist the edges flat round the middle along their slanted folds, a pinwheel (7, middle and right) |
+| 5 | fold the four points over the middle one after the other, the last tucked under the first (8) |
+
 ## Pictures on the sheet
 
 What the pointer moves follows the step that is open: a calendar's windows in step 2, the pictures of the sheet shown in step 3, nothing in the others.
@@ -262,7 +299,7 @@ What the pointer moves follows the step that is open: a calendar's windows in st
 | Step 3, Picture | Result |
 |---|---|
 | `Front sheet`, `Back sheet` | where the pattern has two sheets: the sheet whose pictures are worked on; the same choice as `Front` / `Back` above the sheet. A dot marks a sheet that has pictures |
-| `Load pictures`, `Add pictures` | picture files the browser shows, one or many at once. A sheet's first picture fills the pattern's box and its bleed. One more comes into the box's middle, a third of the box at most. Several at once: a calendar's come to lie on the windows, the first on window 1, each as large as fits into its window and 2 mm around it; a flextangle's are spread over the net in a grid, row by row, each as large as fits into its cell. A file that is no picture is said |
+| `Load pictures`, `Add pictures` | picture files the browser shows, one or many at once. A sheet's first picture fills the pattern's box and its bleed. One more comes into the box's middle, a third of the box at most. Several at once: a calendar's come to lie on the windows, the first on window 1, each as large as fits into its window and 2 mm around it; a flextangle's and a letter's are spread over the net or the square in a grid, row by row, each as large as fits into its cell. A file that is no picture is said |
 | Click a picture on the sheet | chosen, the uppermost under the pointer: its frame and handles show, and the panel shows its fields. A click beside all pictures: none chosen. A sheet's only picture is always the chosen one |
 | Under the two buttons | how many pictures; of the chosen one what is left of its file in pixels, the size shown, pixels per inch; below 150 it says coarse. Stretched: `at least`, the number of the way it is stretched more |
 | Drag a picture | moved |
@@ -340,7 +377,7 @@ Four points of the picture are laid on four places of the cut pattern, and the r
 
 ## Print files
 
-`Front PDF`, `Back PDF`, `Front PNG`, `Back PNG` → `advent_calendar_front_veryos.pdf` and so on; of a flextangle `PDF`, `PNG` → `flextangle_40mm_veryos.pdf`, `.png`: one sheet's page of the print as a file, to print from another program or to send on.
+`Front PDF`, `Back PDF`, `Front PNG`, `Back PNG` → `advent_calendar_front_veryos.pdf` and so on; of a flextangle `PDF`, `PNG` → `flextangle_40mm_veryos.pdf`, `.png`, of a letter `origami_letter_190mm_veryos.pdf`, `.png`: one sheet's page of the print as a file, to print from another program or to send on.
 
 | | |
 |---|---|
@@ -352,7 +389,7 @@ Four points of the picture are laid on four places of the cut pattern, and the r
 
 ## SVG
 
-`Front SVG`, `Back SVG` → `advent_calendar_front_veryos.svg`, `advent_calendar_back_veryos.svg`; a flextangle's `SVG` → `flextangle_40mm_veryos.svg`. They hold cut lines only, no picture and no guides.
+`Front SVG`, `Back SVG` → `advent_calendar_front_veryos.svg`, `advent_calendar_back_veryos.svg`; a flextangle's `SVG` → `flextangle_40mm_veryos.svg`, a letter's `origami_letter_190mm_veryos.svg`. They hold cut lines only, no picture and no guides.
 
 | id | Colour | Is | Do |
 |---|---|---|---|
@@ -366,6 +403,9 @@ Four points of the picture are laid on four places of the cut pattern, and the r
 | `front_fold_mountain` | red | dashes, the slanted lines | cut; fold back to back |
 | `front_logo` | grey | the logo's dots on the first glue tab | cut, or delete |
 | `front_outline` | black | the net's outline, one closed path, last in the file | cut |
+| Origami letter: `front_fold` | blue | dashes, every fold | cut; crease both ways |
+| `front_logo` | grey | the logo's dots in the top left corner | cut, or delete |
+| `front_outline` | black | the square, one closed path, last in the file | cut |
 
 - Size in mm at 1 : 1, with the paper's corners the sheet's (`width="297mm"`, viewBox in mm, the pattern's lines moved to its place), without them the pattern's box; lines as wide as `Line width`, no fills; every path carries its own `fill="none"`, and no group moves anything.
 - Bridges, dashes and dots are real gaps between lines, not a `stroke-dasharray`: a cutter cuts the lines as drawn.
@@ -389,11 +429,11 @@ Not found: where Suite's zero lies and which point of a file its X and Y mean. T
 
 ## Logo
 
-| | Advent calendar | Flextangle |
-|---|---|---|
-| Where | back sheet, bottom right as seen from the front, 4 mm from both edges, 12 × 8.5 mm | the first glue tab, in its square corner, base / 20 from its edges, as wide as that leaves: 12.2 × 8.7 mm at base 40 |
-| How | the outlines as 40 dots of 1 mm, 0.6 apart: nothing falls out. Mirrored, so it reads from behind | dots of 1 mm, 0.6 apart, not mirrored. Hidden once glued: the tab lies behind the bottom row |
-| Not there | front sheet: its only free face is the show face | a tab that leaves it less than 8 mm in width, at a base under 26.3 mm: said in step 4. The net's triangles are all show faces |
+| | Advent calendar | Flextangle | Origami letter |
+|---|---|---|---|
+| Where | back sheet, bottom right as seen from the front, 4 mm from both edges, 12 × 8.5 mm | the first glue tab, in its square corner, base / 20 from its edges, as wide as that leaves: 12.2 × 8.7 mm at base 40 | the top left corner square, between the top edge and the diagonal, 4 mm from both and at least 4 from the first third's fold, 12 × 8.5 mm: 18.2 to 30.2 mm from the left, 4 to 12.5 from the top |
+| How | the outlines as 40 dots of 1 mm, 0.6 apart: nothing falls out. Mirrored, so it reads from behind | dots of 1 mm, 0.6 apart, not mirrored. Hidden once glued: the tab lies behind the bottom row | dots of 1 mm, 0.6 apart, not mirrored. That corner becomes a point of the star: seen on the open letter, through both faces. The user's choice of place, 2026-11-28: on a letter every spot is seen from one face or the other |
+| Not there | front sheet: its only free face is the show face | a tab that leaves it less than 8 mm in width, at a base under 26.3 mm: said in step 4. The net's triangles are all show faces | a side under 102.6 mm, a corner square under 34.2: said in step 4 |
 
 - The former flextangle app drew the logo filled grey, to print or engrave; a cutter would cut it out, and the user's cut files have it switched off.
 
@@ -401,19 +441,21 @@ Not found: where Suite's zero lies and which point of a file its X and Y mean. T
 
 | Check | How | Result |
 |---|---|---|
-| Doors, grid, logo, a calendar's cutting files | `deno task test`, 231 in all; `calendar.test.js`: every shape with every door in 6 sizes and 4 cut settings; grid, mix, a window's own values; the logo; both SVGs read back by a path reader written after the SVG specification; the box around a file's lines, which with the paper's corners is the sheet to the last digit; the back's file by default holds the paper's corners, the logo and the calendar's edge, with the marks asked for one path more with a mark for each the windows have, and the front's file is the same either way | 139 pass |
+| Doors, grid, logo, a calendar's cutting files | `deno task test`, 278 in all; `calendar.test.js`: every shape with every door in 6 sizes and 4 cut settings; grid, mix, a window's own values; the logo; both SVGs read back by a path reader written after the SVG specification; the box around a file's lines, which with the paper's corners is the sheet to the last digit; the back's file by default holds the paper's corners, the logo and the calendar's edge, with the marks asked for one path more with a mark for each the windows have, and the front's file is the same either way | 139 pass |
 | Flextangle | same, `flextangle.test.js`, for the defaults, both ends of every range and an odd setting: outline area = 24 triangles + 6 half triangles + 2 end tabs; 15 valley and 24 mountain folds of the right lengths, inside the outline; end tabs inside the triangles they are glued to; the logo's place base / 20 inside its tab, its dots in that place, none on a tab too small; dashes on their folds, gaps at the ends and between, as many as fit; the cutting file without the paper's corners the net's size with every line and the outline last and closed; with them the sheet, the outline read back at the place set from the sheet's bottom left; where a match snaps: every corner once; a file with dash 1.4 / gap 3.9 has the numbers of the former app's | 37 pass |
 | | once, not kept as a test: the user's two cut files against the kind's lines for their settings, number by number, 1024 and 868 numbers | the same but for the margin of 5; largest difference 1.4e-14 |
-| Every kind | same, `kind.test.js`, for each kind: settings of its own under no name of the sheet's, fresh for every project; names, sheets, a box that fits the sheet, nothing wrong at the first start; each sheet's lines named, coloured and in the box; the file is the sheet of paper and the print draws every path where the file has it; a match's places in the box; a page of the print names its sheet only where there are two. A kind's name that is none: a calendar. Pictures loaded together: on a calendar's windows and around again, over a flextangle in cells about as wide as high, row by row. What is wrong with the place names the kind | 17 pass |
+| Origami letter | same, `origami_letter.test.js`, for the defaults, both ends of every range, an odd setting and a side just under the logo's limit: the outline is the square; 24 pieces of fold of the diagram's lengths, inside it, meeting at their ends only; the pattern the same after a quarter turn and not after a mirror, the top edge's slanted fold where the diagram's step 5 has it, one slanted fold in each square of an edge's middle, a diagonal in each corner square, four halves in the middle one; dashes on their folds, gaps at the ends and between, as many as fit, all in the file; the logo 4 mm from the top edge and the diagonal, at least 4 from the first third, its dots in its place, left out under its limit; the cutting file without the paper's corners the square's size, folds, logo, outline last and closed; with them the sheet, the outline at its place from the bottom left; a match snaps to the 17 places where folds meet, each once; the defaults: 190, 0.5 / 5, 268 dashes, the square 10 from the sheet's left, bottom and top | 41 pass |
+| Every kind | same, `kind.test.js`, for each kind: settings of its own under no name of the sheet's, fresh for every project; names, sheets, a box that fits the sheet, nothing wrong at the first start; each sheet's lines named, coloured and in the box; the file is the sheet of paper and the print draws every path where the file has it; a match's places in the box; a page of the print names its sheet only where there are two. A kind's name that is none: a calendar. Pictures loaded together: on a calendar's windows and around again, over a flextangle in cells about as wide as high, row by row. What is wrong with the place names the kind | 23 pass |
 | Pictures | same, `picture.test.js`: fitted into and over boxes, stretched over them, sized by every corner and around a point, cut off at every side by number and by the pointer, stretched and skewed by every side, lying straight, turned, mirrored, stretched and skewed: a pixel of the file that stays in the picture stays where it is, and the SVG puts it there too; a side stretched or slid leaves the side across and what the file shows there in place, a slid side's ends go as far as the pointer, and no further than leaves the sides 10° apart; the handles of a picture in view only in part lie in the view, eight apart; turned by the pointer, every pixel goes around the middle by as much as the pointer; a point lies in a picture where its own frame has it, and where the file's pixel under it is left; split into pieces, every piece's pixels lie where the whole had them, the pieces share no pixel and are all that was left, row by row as the picture lies, mirrored or not; light and colour: no filter for a picture as its file is, else one over its frame and 1 mm around, lightness as a slope, contrast as a slope around 0.5, saturation, in that order, and a split's pieces keep them | 19 pass |
 | Match | same, `match.test.js`: the mapping takes each of four points to its place within 0.000000001 mm, and a known slant is found again from four of its points; fours that cannot be matched; a calendar's places and the snap; pixels laid anew show the colour of the place they come from, to a step of 255, straight and at a slant, and a clear pixel gives no colour | 7 pass |
 | Sheet | same, `sheet.test.js`, with a calendar: its place from the bottom left corner; the print's lines are the cutting file's own, at the place the file's box has for the cutter; crop marks, ruler line, what is said; several pictures: two halves cover the calendar, 3 mm apart they do not, 1.5 mm lower they miss the bleed; of the back each window, covered by one picture or by two between them, not by one moved 3 mm or turned; a sheet's pictures in their order, a file two of them show once, a filter of its own name for each picture with another light or colour than its file's; a page of the print as an SVG of its own shows what the print shows for each of the three choices, with and without a picture | 9 pass |
 | Print files | same, `file.test.js`: the PNG's check sum against known ones and against one counted bit by bit; the chunk with the size sits behind the first, every chunk's sum is right, the rest is unchanged; the PDF's table names where each part starts, A4 is 841.89 × 595.276 points, the pixels unpack to what went in | 3 pass |
 | Tests notice faults | 2026-11-27, 21 faults put into copies of the modules one at a time, in what the kinds brought: the place without the pattern's height, a sign, the logo on a tab too small or larger than its place, an outline with a piece of no length, mountain folds drawn as valley folds, a match's places without the folds or twice, the grid's cells the wrong way, a kind that is none taken for a flextangle, a sheet named where there is one, the dots last, settings shared between projects, a calendar named for every kind, the bleed inwards, the logo not mirrored, ... Before the kinds: 42 faults in the four modules, 12 more in the first version's | each failed a test |
+| | 2026-11-28, 11 faults put into copies of the origami letter's module one at a time: one slanted fold turned the other way, all four mirrored, a diagonal not cut at the middle, the logo without its margin from the diagonal, its limit without the margin to the first third, a line before the outline, a match's places twice, dash and gap swapped, a gap of 0.5 by default, a side of 200, the outline open | each failed a test |
 | Found by the tests | an end tab of half the base ends in a point: two corners of the outline are one, and the outline's box, and with it the file's place, came out as no number. Pieces of no length leave the outline now | |
 | Found by the page's checks | 2026-11-27, in one run of three: `Cannot read properties of null` at a reload of a project with pictures. Chrome's ResizeObserver tells of the sheet's place once when the page starts, shown or not, and the page was then drawn while it still fetched the pictures' files from the browser's database, before the kind's part of the page was in place. The same gap when a saved project was opened: its settings were on screen while its files were taken in, and a redraw in between read the new settings from the old project's fields. Now the kind's part and the fields are in place before a wait at the start, and an opened project's settings come with them in one go | not seen again in three runs |
 | | the checks read the page too early in places: the bar names a project before its files are sent or taken in. The projects' panel now says in the page when it is busy (`aria-busy`), and the checks wait for that | |
-| Page, a calendar | `deno task check`, `test/page_check.js`: headless Chrome, 1500 × 950, clicked and dragged with Chrome's own pointer, 320 checks in all, 246 of them with a calendar as before the kinds, the same as before the kinds but for the names of step 2 and of the new project's button: every step shows its settings alone and `Next` leads on; every setting has a field; the sheet fits its place, 20 pixels and more around it, at 1500 × 950, 1100 × 700, 800 × 600, A4 portrait and under the bar of a match; zoom 2 and 4 keep the view's middle; 400 wide: the sheet over the settings, nothing wider than the window; step and sheet kept over a reload; the legend; a field that is wrong in another step is said with its step and marks it, no print and no files meanwhile; shapes and doors by their chips | pass, no errors in the page |
+| Page, a calendar | `deno task check`, `test/page_check.js`: headless Chrome, 1500 × 950, clicked and dragged with Chrome's own pointer, 334 checks in all, 246 of them with a calendar as before the kinds, the same as before the kinds but for the names of step 2 and of the new project's button: every step shows its settings alone and `Next` leads on; every setting has a field; the sheet fits its place, 20 pixels and more around it, at 1500 × 950, 1100 × 700, 800 × 600, A4 portrait and under the bar of a match; zoom 2 and 4 keep the view's middle; 400 wide: the sheet over the settings, nothing wider than the window; step and sheet kept over a reload; the legend; a field that is wrong in another step is said with its step and marks it, no print and no files meanwhile; shapes and doors by their chips | pass, no errors in the page |
 | | windows: none to take hold of in step 1; chosen, dragged in steps of 0.5 mm, its fields brought into view in a low window, chosen on the back sheet too, own size, shape and door, `Back to the grid`; Chrome's box of the close-up's lines is the window's, of the back's opening the module's | pass |
 | | one picture: loaded, dragged, sized by a corner; `Crop` on: cropped by a side and by a corner at both its sides, off again; a corner with Shift stretches along both its sides; sized by Ctrl and wheel, turned, mirrored, fitted, set by fields; the ring at its top dragged 6 pixels turns it as far as the pointer went around its middle, between 0.5 and 3°, with Shift to the nearest step of 15°; Chrome's box of the drawn picture; the nine handles of a picture of 900 × 600 mm, and of a sheet at zoom 4 moved in its place, each whole in the view, apart from the others and the thing under the pointer there, and a corner taken at such a place sizes by what the pointer moves; `Stretch` makes it 281 × 194 mm; a side dragged moves that side alone, with Ctrl slides it, top and right, and Chrome's box of the picture is the one reckoned from its place; a skew of 85° is said and not taken; `Height` 100 and `Skew` 0 bring the file's shape back; a file that is no picture; a drag in step 2 leaves the picture alone; the back's picture by the panel's choice of sheet; both pictures and their files after a reload; pictures as the browser kept them before a sheet could have several, and before stretch and skew, come back as each sheet's one picture; `Marks on the back` off at first with the back's file and sheet without them, switched on they are in both and said to cut into the back's picture, off again; the logo switched off; remove; both downloads are the files the module makes of the page's settings | pass |
 | | several pictures: three files loaded at once lie on windows 1 to 3, 36 wide, none chosen, each file once in the page, and the windows the back's pictures do not cover are named; a click chooses one, a drag moves it alone, a click beside all chooses none; one more comes into the calendar's middle and is chosen; where two lie on each other a click takes the upper one, `To back` and `To front` change which; `Remove it` takes the chosen one and its file out of the browser's database; a reload keeps pictures, order and files; `Split` 3 × 2 makes six pictures of the one file, each with its sixth where that lay, Chrome's box of what each draws is the whole file's where the unsplit picture had it, a piece dragged away moves alone; 100 pieces across is said as a field that is wrong | pass |
@@ -423,6 +465,7 @@ Not found: where Suite's zero lies and which point of a file its X and Y mean. T
 | Page, a flextangle | the same run, 34 checks: a new project of the other kind asks first over unsaved work; the bar names it, step 2 is Shape, one sheet and no choice of sheets, its settings of the first start, a field for each, nothing of the calendar left in the page; the net's size and what its place leaves; Chrome's box of the outline on the sheet is 248 × 100 mm, 10 from the sheet's left and bottom; the legend's 6 lines; every step its settings alone; base 30 makes the net 188 × 75 on the sheet; an end tab over half the base is said with its step; base 20: the logo said to be left out, and is; a drag in step 2 changes nothing; dash 1.4 / gap 3.9: the sheet's folds are the module's; line width 0.45 in the lines; the logo switched off | pass |
 | | pictures on it: one fills the net's box and bleed, nothing said to be wrong, no sheet named; three more at once lie in thirds of the net; in a match the ring snaps to the corner of four triangles at 80 / 40, Esc leaves all as it was; `Print`, `PDF`, `PNG`, `SVG` and the one file's place; the SVG is `flextangle_40mm_veryos.svg`, the file the module makes of the page's settings | pass |
 | | back and forth: saved as `Flex`, its folder holds the kind, the settings and four picture files, the list names its kind; a new calendar from it has a calendar's page, both sheets and files again, and no picture; its back sheet shown, the flextangle opened from there: one sheet, settings and pictures as saved, no changes; a reload keeps it; settings a browser kept before there were kinds, without kind and line width: a calendar with what they had, lines 0.2 wide | pass |
+| Page, an origami letter | the same run, 14 checks: from the home page's card over a saved flextangle without changes, no question; the bar names it, step 2 is Square, one sheet, its settings of the first start, a field for each, nothing of the flextangle left in the page; the square's size, and what its place leaves, 97 mm to the right and 10 to the top; Chrome's box of the outline on the sheet is 190 × 190 mm, 10 from the sheet's left and bottom; the legend's 5 lines; every step its settings alone; the folded size; the sheet's 268 dashes are the module's; side 90: the square 90 × 90 on the sheet, the logo said to be left out, and is; dash 1 / gap 4: the sheet's folds are the module's; `PDF`, `PNG`, `SVG`, the SVG `origami_letter_190mm_veryos.svg` the file the module makes of the first start's settings | pass |
 | Page, home | the same run, 29 checks. The first start at the bare address: the home page and no project, in the bar the logo and the app's name; a card for each kind, its pattern drawn where it lies on the sheet (Chrome's box of the lines); nothing on screen to go on with, no saved project; no element's name twice in the page; a press on `Advent calendar`: a calendar at `#project`, and all checks of a calendar start from there | pass |
 | | with a saved flextangle on screen: `Home` shows it by name, kind, size and pictures, and the saved projects as the panel lists them; the browser's back and forward change between the two without a new load; a press on what is on screen, and on the open project among the saved ones, opens nothing anew; with a change it is said to have unsaved changes and drawn as it is now; a new project and the open project over the change ask on the home page, `Cancel` leaves all, `Discard` gives the new calendar and leaves the saved file; a new project as it started is not listed as on screen; a saved project opens without a question | pass |
 | | a changed project without a name is `Not saved yet`; `Save first` leads to the project with its panel open, asking for a name, the question still there; named, it is saved and the new project comes; `Save first` of a named project saves from the home page; `Home` locked while a picture is matched, the browser's back ends the match with the pictures as they were; the bare address loaded anew shows the home page with the project to go on with; a print from the home page is the sheet, the picture at its place; 400 wide: the cards one under the other | pass |
@@ -448,7 +491,7 @@ Not found: where Suite's zero lies and which point of a file its X and Y mean. T
 | | the bar over the sheet, the sheet's choice locked; a click beside the picture, one point back, the ring on the corner and with Alt beside it, places in the wrong order, three points on a line, cancel by button and Esc, undo | as described above |
 | Ring of tetrahedra | `flextangle/rotation_check.py`: the motion traced in 1177 steps (closure error 3e-12), every pair of tetrahedra tested for overlap; run for the former app, not since | table in Flextangle, Geometry |
 | Before the page was laid out in steps, not since | a match laid with Alt; a matched picture after a reload; a picture that ends on the calendar; the box Chrome draws around all of a file's lines | passed then, 72 and 24 checks by scripts that are not kept |
-| Not checked | a print on paper; a cut of a printed sheet; the files in Bambu Suite; Firefox; a touch screen; a picture of 20 megapixels and more; the print files made in another browser than Chrome, printed, or opened in Bambu Suite; a flextangle's match laid to its end; a flextangle with a logo cut in dots | |
+| Not checked | a print on paper; a cut of a printed sheet; the files in Bambu Suite; Firefox; a touch screen; a picture of 20 megapixels and more; the print files made in another browser than Chrome, printed, or opened in Bambu Suite; a flextangle's match laid to its end; a flextangle with a logo cut in dots; an origami letter printed, cut or folded, its print measured, pictures and a match on it | |
 
 - Chrome's PDF of an A4 page is 297.01 × 209.89 mm, 0.11 short in height; places are reckoned from the top left corner, so a sheet's bottom edge may be off by that much.
 
@@ -477,7 +520,8 @@ Not found: where Suite's zero lies and which point of a file its X and Y mean. T
 | Match | the points are clicked once and not dragged afterwards: one point back, or match the result again. The old file is gone with the page, the four points with the match |
 | Calendar's size | the first brief said "A4 290x210mm"; the second asks for less than the printer prints: 277 × 190 now |
 | Names in the browser | local storage and database are still called `paper_advent_calendar`, so that what a browser kept of the calendar app is there |
-| Pictures and files not in git | `advent_calendar/idea_veryos.jpeg`, `advent_calendar/reference/`, `advent_calendar/software_improvements_decoration_drawing/image.png`, `flextangle/inspiration/`, the user's files in `flextangle/`, `webapp/project/` |
+| An origami letter | nothing cut or folded: whether dashes of 0.5 mm 5 apart crease the square cleanly, in which paper; whether the folding steps read from the diagram are right; whether the fold needs the middle square's diagonals |
+| Pictures and files not in git | `square_origiami_paper_letter/inspiration/`. The ones named here before, `advent_calendar/idea_veryos.jpeg`, `advent_calendar/reference/`, `advent_calendar/software_improvements_decoration_drawing/image.png`, `flextangle/inspiration/`, the user's files in `flextangle/` and `webapp/project/`, went into git with e6dd9c5 on 2026-11-27 |
 
 ## Decisions
 
@@ -539,3 +583,7 @@ Not found: where Suite's zero lies and which point of a file its X and Y mean. T
 | Marks: corners and curve dashes only | the whole outline dashed, more cuts through the picture |
 | Logo in dots | a filled logo, which a cutter would cut out with its islands |
 | One path per colour and kind of line | a path per window or per line |
+| An origami letter's folds in one colour | mountain and valley: the diagram creases every fold first, and the collapse folds the paper both ways |
+| A letter's folds cut from crossing to crossing, each piece's dashes in its middle | dashes along each whole line: a dash could land where folds cross, and the paper tear out there |
+| A letter's side a setting, 190 by default | a square as large as the sheet leaves: the place is a setting of every kind, and a side that followed it would change the folded letter unasked |
+| A letter's side in step 2, Square; step 1 names it | the side in step 1 beside the sheet, as a calendar's size: step 2 would hold nothing to set |
