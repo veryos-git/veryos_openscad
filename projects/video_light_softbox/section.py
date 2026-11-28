@@ -1,6 +1,7 @@
 # Copyright (C) [Jonas Immanuel Frey] - Licensed under GPL
-"""Draws the cuts with names, one colour per part: section.png through a light clamp, seen
-along the light, and section_fabric_clamp.png through the fabric clamp on the +y side's lip.
+"""Draws the cuts with names, one colour per part and TPU in its own: section.png through a
+light clamp, seen along the light, and section_fabric_clamp.png through the fabric clamp on
+the +y side's lip.
 
 usage: python3 section.py [script.scad]   (default: the newest video_light_softbox_veryos_V*.scad here)
 needs: OpenSCAD with an X display (sandbox off), Pillow, DejaVu Sans Mono
@@ -40,6 +41,10 @@ if (show == "light_clamp") cut() translate([clamp_x, 0, 0]) light_clamp();
 if (show == "screw") cut() translate([clamp_x, 0, light_height + screw_length + screw_head_height])
     rotate([180, 0, 180]) screw();
 if (show == "light") cut() translate([0, 0, light_height / 2]) cube([128, 80, light_height], center = true);
+if (show == "tpu") {
+    cut() frame_top();
+    cut() translate([clamp_x, 0, light_height + screw_length + screw_head_height]) rotate([180, 0, 180]) screw();
+}
 top = cavity_h + clamp_roof;
 label("light_clamp", [66, top - 5], [50, top - 8]);
 label("screw", [14, top + 11], [8, top + 10]);
@@ -48,6 +53,8 @@ label("foot", [66, 12], [50, 5]);
 label("rail", [66, 3], [51, -2.5]);
 label("hook", [66, -7], [52, -7]);
 label("frame_top", [-64, -3], [-45, -3], "right");
+label("TPU pad", [-64, 40], [-4, 33], "right");
+label("TPU seat", [-64, -13], [-37.5, -0.3], "right");
 label("wallcover_big", [-64, -24], [-58, -24], "right");
 if (show == "light_name") translate([0, light_height / 2]) text("light", size = 3.6,
     font = "DejaVu Sans Mono:style=Bold", halign = "center", valign = "center");
@@ -75,22 +82,26 @@ label("tongue", [-3, -9.5], [-1, -1.6]);
 label("lip", [-12, -1], [5, 1.5], "right");
 label("frame_front", [-12, 9], [-7, 4], "right");
 label("wallcover_big", [-12, 14.5], [-3.6, 11], "right");
+label("TPU skin", [-12, -6], [-2, 0.3], "right");
+if (show == "tpu") cut() frame_front();
 """
 SECTIONS = {
     "section.png": (LIGHT_CLAMP, "0,22,0,0,0,0,360",
                     [("frame_top", "#5C6163"), ("covers", "#B9B4A6"), ("light", "#151B1D"), ("light_clamp", "#3F7CAC"),
-                     ("screw", "#E8910C"), ("labels", "#151B1D"), ("light_name", "#F4EFE3")]),
+                     ("screw", "#E8910C"), ("tpu", "#D7263D"), ("labels", "#151B1D"), ("light_name", "#F4EFE3")]),
     "section_fabric_clamp.png": (FABRIC_CLAMP, "0,3.5,0,0,0,0,105",
                                  [("frame_front", "#5C6163"), ("covers", "#B9B4A6"), ("fabric_clamp", "#3F7CAC"),
-                                  ("thumb_screw", "#E8910C"), ("labels", "#151B1D")]),
+                                  ("thumb_screw", "#E8910C"), ("tpu", "#D7263D"), ("labels", "#151B1D")]),
 }
 
 
 def mask(folder, camera, layer):
     """Where one layer of the picture is drawn."""
     png = Path(folder) / f"{layer}.png"
+    # the TPU layer draws the parts' TPU alone
+    material = ["-D", 'material="tpu"'] if layer == "tpu" else []
     run = subprocess.run(["openscad", "--imgsize=3000,1900", "--projection=ortho", f"--camera={camera}",
-                          "-D", f'show="{layer}"', "-o", png, Path(folder) / "section.scad"],
+                          "-D", f'show="{layer}"', *material, "-o", png, Path(folder) / "section.scad"],
                          capture_output=True, text=True)
     if run.returncode or not png.stat().st_size:
         sys.exit(f"{layer}:\n{run.stderr[-1500:]}")

@@ -98,7 +98,7 @@ PROJECTS = {
     "ring_sizer2": [("ring_sizer2.scad", [("sizer", "Disk with the measuring rings")])],
     "veryos_logo_cube": [("V2/veryos_logo_cubeV2.scad", [
         ("cube", "Logo from the front and from the side")])],
-    "video_light_softbox": [("video_light_softbox_veryos_V9.scad",
+    "video_light_softbox": [("video_light_softbox_veryos_V10.scad",
         "assembly frame_top frame_front light_clamp screw fabric_clamp thumb_screw wallcover_big wallcover_small")],
     "vorhangstangeschrankadapter": [("vorhangstangeschrankadapter.scad", [
         ("holder", "Rod holder, two identical ones are needed")])],
@@ -112,6 +112,7 @@ PREVIEW = {"assembly", "assembled", "folded", "grid", "open", "sizes", "styles",
 # A project's own tiles in preview: multi-material parts show PLA and TPU in their colours.
 PREVIEW |= {("multimaterial_tpu_pla_ball_joints", name) for name in "types print test socket ball strip".split()}
 PREVIEW |= {("paper_light_box", name) for name in "section assembly_puck section_puck".split()}
+PREVIEW |= {("video_light_softbox", name) for name in "frame_top frame_front screw".split()}
 # OpenSCAD looks from the front right, 35 degrees down. Tiles that hide their shape from there
 # get another camera rotation x, y, z.
 CAMERA = {
@@ -135,7 +136,8 @@ CAMERA = {
     ("paper_folding_lantern", "flat"): "0,0,0",
     ("rechargable_motor_power_kit_turntable", "open"): "45,0,160",
     ("rechargable_motor_power_kit_turntable", "screw"): "55,0,115",
-    ("video_light_softbox", "screw"): "55,0,115",
+    ("video_light_softbox", "frame_top"): "125,0,25",
+    ("video_light_softbox", "frame_front"): "125,0,25",
     ("video_light_softbox", "thumb_screw"): "55,0,115",
     ("veryos_logo_cube", "cube"): "75,0,45",
     ("puppentheater_magnet", "section"): "90,0,90",

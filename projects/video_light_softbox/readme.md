@@ -1,15 +1,18 @@
 # Video light softbox
 
-Fully printed softbox for a flat cuboid video light. The sizes are parameters; their defaults are those for the SmallRig RM 40C (40 W). The light is held by two separate clamps that hook under rails of the frame top. The diffusion fabric is held on the front frame's lips by eight printed fabric clamps.
+Fully printed softbox for a flat cuboid video light. The sizes are parameters; their defaults are those for the SmallRig RM 40C (40 W). The light is held by two separate clamps that hook under rails of the frame top. The diffusion fabric is held on the front frame's lips by eight printed fabric clamps. Since V10 PLA (or PETG) and TPU in one print: TPU where the softbox touches the light and the fabric.
 
 | Version | Script | Where | State |
 |---|---|---|---|
 | V1 to V6 | `cuboid_video_light_softboxV1.scad` … `V6.scad` | `01_published_or_archived/cuboid_video_light_softbox/` | archived. V6 printed for the SmallRig: a clamp tower broke (`problems/readme_hgc.md`) |
 | V7 | `video_light_softbox_veryos_V7.scad` | `archive/` | printed 2026-11-28, the print "v6p2": the concept works; the light did not fit because its magnetic honeycomb grid was on (`problems/v6p2`) |
 | V8 | `video_light_softbox_veryos_V8.scad` | `archive/` | printed 2026-11-28: the light fits, the screws are a bit short; no way to hold the fabric at the corners (`problems/v8`) |
-| V9 | `video_light_softbox_veryos_V9.scad` | here | screws 36 instead of 30, new part fabric_clamp. **Not printed yet** |
+| V9 | `video_light_softbox_veryos_V9.scad` | `archive/` | screws 36 instead of 30, new part fabric_clamp. Printed 2026-11-28 in PETG on the A2L (`v9.3mf`): "everything works" |
+| V10 | `video_light_softbox_veryos_V10.scad` | here | TPU tip on the screws, TPU light seat in frame_top, TPU lip faces in frame_front; screws print standing. **Not printed yet** |
 
 Until 2026-11-28 this folder was `softbox_smallrig_40W`, and V7 and V8 were `softbox_smallrig_40WV1.scad` and `softbox_smallrig_40WV2.scad`.
+
+3MF with every part on its filament and plate: the webapp in `projects/scad_to_3mf_webapp` (`deno task start` there, then http://127.0.0.1:8782/#video_light_softbox/video_light_softbox_veryos_V10.scad).
 
 ![section through a light clamp](section.png)
 
@@ -19,14 +22,47 @@ Until 2026-11-28 this folder was `softbox_smallrig_40W`, and V7 and V8 were `sof
 
 | File | What |
 |---|---|
-| `video_light_softbox_veryos_V9.scad` | the generator, standalone, no libraries. `part`: all parts on the bed, assembly, and each part in its print orientation |
-| `video_light_softbox_veryos_V9_screw.stl`, `_fabric_clamp.stl`, `_thumb_screw.stl` | the parts to print on top of a V8 build |
-| `rendered_parts/` | every part under its name |
-| `section.png`, `section_fabric_clamp.png`, `section.py` | names inside the light clamp (foot, rail, hook, thread) and the fabric clamp (back jaw, roof, bar, tongue, slit, bead); the script draws both from the newest version |
-| `archive/` | V7 and V8, with their STLs |
+| `video_light_softbox_veryos_V10.scad` | the generator, standalone, no libraries. `part`: all parts on the bed, assembly, and each part in its print orientation. `material`: `all`, `pla` or `tpu`. `pieces`: what one softbox needs, for the webapp |
+| `video_light_softbox_veryos_V10.3mf` | all 42 pieces from the webapp on 3 plates of the A2L (330 × 320), PLA on filament 1, TPU on filament 2 |
+| `rendered_parts/` | every part under its name, TPU in red |
+| `section.png`, `section_fabric_clamp.png`, `section.py` | names inside the light clamp (foot, rail, hook, thread, TPU pad and seat) and the fabric clamp (back jaw, roof, bar, tongue, slit, bead, TPU skin); the script draws both from the newest version |
+| `pla_tpu_mm_example.3mf` | the user's example: V9's screw lying, its tip cut off and set to TPU |
+| `archive/` | V7, V8 and V9, with their STLs |
 | `problems/` | the V6 print's problems; `v6p2/`: the V7 print's, with the user's note on the grid; `v8/`: the V8 print's, with the sketch of a fabric clamp |
-| `cuboid_video_light_softboxV5.3mf`, `V6.3mf`, `V62.3mf`, `V5.stl`, `v6p2.3mf` | print files of the V5, V6 and V7 builds |
+| `cuboid_video_light_softboxV5.3mf`, `V6.3mf`, `V62.3mf`, `V5.stl`, `v6p2.3mf`, `v9.3mf` | print files of the V5, V6, V7 and V9 builds |
 | `readme_hgc.md` | original goal |
+
+## V10 against V9
+
+PLA on PLA, or on the light's metal, is slippery (the user, after V9 worked). TPU grips. On a printer with one nozzle every print layer that holds both filaments costs a filament change, so V10 puts TPU only where it lies in few layers: on the faces that print on the bed, or at the top of a print.
+
+| Part | V9 | V10 | Grips | Print layers with TPU |
+|---|---|---|---|---|
+| screw | lying, tip chamfered 2 | standing on its head; thread 34 with a 45° chamfer into the root, then a TPU pad Ø10.4 × `screw_pad` 2 | the light: it is held along its length by friction only | the top 10, above everything else on its plate |
+| frame_top | | the light's seat, the plate's face under the light (129 × 83 less the opening), TPU `tpu_skin` 0.6 deep | the light from below | the first 3 |
+| frame_front | | the 8 lips' front faces, TPU 0.6 deep, flush | the fabric where the fabric clamps' beads press it on | the first 3 |
+| light_clamp, fabric_clamp, thumb_screw, covers | | unchanged, same volume as V9's | | none: their contact faces stand upright in the print, TPU there would be in every layer |
+
+| Why not | Cost |
+|---|---|
+| the screw lying with a TPU tip, as in `pla_tpu_mm_example.3mf` | sliced with its A2L settings: 54 filament changes, 2 h 53 min, 27 g for one screw; all PETG 24 min, 3 g |
+| a TPU bead on the fabric clamp's tongue | the clamp prints on its side, 16 high: TPU in all 80 layers |
+| TPU on the light clamps' hooks or feet | the clamp prints on its side, 22 high: 110 layers |
+
+Sliced with the user's A2L settings, PETG + TPU 95A, from the webapp's 3MF (Bambu Studio 2.9 CLI):
+
+| Plate | Pieces | Filament changes | Time | Filament |
+|---|---|---|---|---|
+| 1 | frame_top, frame_front | 4 | 3 h 15 min | 86.1 g PETG, 6.2 g TPU (5.0 in the parts) |
+| 2 | 2 wallcover_big, 2 wallcover_small | 0 | 3 h 2 min | 115.7 g PETG |
+| 3 | 2 light_clamp, 2 screw, 8 fabric_clamp, 24 thumb_screw | 1 | 4 h 9 min | 93.7 g PETG (87.3 in the parts), 0.8 g TPU |
+| the 2 screws alone | | 1 | 62 min | 11.9 g PETG (5.5 in the screws: the prime tower grows up to the change at the top), 0.8 g TPU |
+
+| With a V9 build | Print |
+|---|---|
+| fewest prints | 2 screws: the light no longer slides |
+| fabric slips on the lips | frame_front |
+| the light slips on its seat | frame_top |
 
 ## V9 against V8
 
@@ -61,16 +97,18 @@ After the user's sketch (`problems/v8/image.png`): a U over a lip, one jaw with 
 
 ## What to print
 
-| Part | Qty | Prints | With a V8 build |
+| Part | Qty | Prints | TPU |
 |---|---|---|---|
-| screw | 2 | lying on its flat | print |
-| fabric_clamp | 8 | on its side | print |
-| thumb_screw | 24: 16 for the covers, 8 for the fabric clamps | lying on its flat | print 8 |
-| light_clamp | 2 | on its side | keep |
-| frame_top | 1 | on its back face | keep |
-| wallcover_big | 2 | flat, lip up | keep |
-| frame_front | 1 | on its front face | keep |
-| wallcover_small | 2 | flat, lip up | keep |
+| screw | 2 | standing on its head | pad at the tip |
+| fabric_clamp | 8 | on its side | |
+| thumb_screw | 24: 16 for the covers, 8 for the fabric clamps | lying on its flat | |
+| light_clamp | 2 | on its side | |
+| frame_top | 1 | on its back face | light seat |
+| wallcover_big | 2 | flat, lip up | |
+| frame_front | 1 | on its front face | lip faces |
+| wallcover_small | 2 | flat, lip up | |
+
+Filament 1 PLA or PETG, filament 2 TPU (95A on the A2L). Without TPU every part prints in one filament as before.
 
 ## Assembly
 
@@ -92,6 +130,8 @@ The defaults are those for the SmallRig RM 40C.
 | `light_height` | 32 | SmallRig's data sheet; the light fits under V8's clamps and their 30 screws end at 32. Not measured |
 | `light_headroom` | 12 | keeps V8's clamps; with it they also go over the light with its grid on (about 38 together, by a photo) |
 | `screw_reach` | 6 | how far below `light_height` the screw's tip reaches; 0 was V8's 30 screw on a 32 light |
+| `screw_pad` | 2 | my choice: TPU tip, 10 layers; the thread keeps 34, more than the roof's 18 |
+| `tpu_skin` | 0.6 | my choice: 3 layers of 0.2 |
 | `softbox_depth` | 80 | the V6 print |
 | `tripod_cutout_depth` | 15 | the V6 print |
 | `clamp_width`, `clamp_roof`, `clamp_leg` | 22, 18, 6 | V7 |
@@ -105,6 +145,8 @@ The defaults are those for the SmallRig RM 40C.
 
 | Check | Result |
 |---|---|
+| V10 against V9, `material = all` | light_clamp, fabric_clamp, thumb_screw, covers, frame_top, frame_front: same volume; screw 4.663 cm³ (V9 4.389) |
+| V10 `pla` + `tpu` | add up to `all` for every part: frame_top 46.087 + 2.188, frame_front 87.301 + 1.954 (8 skins), screw 4.498 + 0.166; nightly and 2021.01 the same; no open edges but CGAL's 16 in frame_top's thread, 6-digit ASCII as before |
 | V9's frame_top, frame_front, light_clamp, thumb_screw, wallcover_big, wallcover_small against V8's | same volume to 0.001 cm³ |
 | every part exported with OpenSCAD 2021.01 (CGAL) and with the nightly (lazy union, Manifold) | same volumes; the nightly's meshes have every edge on two triangles, CGAL's fabric clamp has 14 edges not on two triangles in its thread (6-digit ASCII), as V8's light clamp had in its own |
 | print_layout | 42 separate bodies (V8: 26, now 8 fabric clamps and 8 thumb screws more), on the same 359 × 441 as before |
@@ -116,10 +158,9 @@ The defaults are those for the SmallRig RM 40C.
 
 | | |
 |---|---|
-| print | V9's screw and fabric clamps are not printed |
+| print | V10 is not printed: TPU on PETG or PLA, the pad's hold on the screw's end, the 0.6 skins' grip, whether the TPU seat lets the light sit level |
+| slicer GUI | the 3MF was sliced with the command line only; on a conflict with the prime tower, move the tower |
 | SmallRig's thickness | 32 by the data sheet and the short screws, not measured |
-| fabric's thickness | not known; the clamp goes on without forcing up to about 0.7 of fabric on the lip's two faces together |
-| tongue in PLA | strain 1.0 % where it rests, from the formula. If it is too stiff or too weak: `fabric_clamp_tongue` and `fabric_clamp_press` |
-| fabric clamp's thread | 5 mm, lying, as the covers' threads, which work; turned by hand only |
-| thread in the light clamp, under load | it prints lying; a lying 16 mm thread split along a layer in `mikrofonarm_tischklemme` V3 (PLA, tightened with a T bar). Here the thread sits in the middle of the roof and the screw has no lever: tighten by hand, and print the clamps with more walls |
+| fabric's thickness | not known; V9's fabric clamps work with the user's fabric in PETG, room up to about 0.7 on the lip's two faces together |
+| thread in the light clamp, under load | prints lying, works in V9's PETG print tightened by hand; a lying 16 mm thread split along a layer in `mikrofonarm_tischklemme` V3 (PLA, tightened with a T bar): no lever on these screws |
 | tripod head | the rails stick out 7 beyond the frame's top edge, from 29 off the middle outwards; a head wider than 57 at the plate's level touches them |
