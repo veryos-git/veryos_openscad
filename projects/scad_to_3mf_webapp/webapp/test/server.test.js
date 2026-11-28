@@ -42,10 +42,11 @@ Deno.test({ name: 'server lists scripts and renders parts', sanitizeResources: f
         let o_list = await (await fetch(`${s_url}/api/script`)).json();
         assert(o_list.s_openscad.startsWith('OpenSCAD version'));
         let a_s_path = o_list.a_o_script.map(function(o){ return o.s_path; });
-        assert(a_s_path.includes('video_light_softbox/video_light_softbox_veryos_V10.scad'), 'softbox V10 listed');
-        assert(o_list.a_o_script.find(function(o){ return o.s_path.endsWith('_V10.scad'); }).b_material, 'V10 has materials');
+        // the softbox's newest version only, the others are in its archive/
+        let a_o_softbox = o_list.a_o_script.filter(function(o){ return /^video_light_softbox\/video_light_softbox_veryos_V\d+\.scad$/.test(o.s_path); });
+        assertEquals(a_o_softbox.length, 1, 'one softbox version listed');
+        assert(a_o_softbox[0].b_material, 'the softbox has materials');
         assert(!a_s_path.some(function(s){ return /\/archive\/|^01_published|\/webapp\//.test(s); }), 'archive, published and apps left out');
-        assert(!a_s_path.some(function(s){ return s.endsWith('video_light_softbox_veryos_V9.scad'); }), 'the archived V9 left out');
         let o_ringclick = o_list.a_o_script.find(function(o){ return o.s_path === 'RGBW_pucklight_holder_ringclick/RGBW_pucklight_holder_ringclickV8.scad'; });
         if(o_ringclick){ assertEquals(o_ringclick.b_material, false, 'an engraved material text is no filament'); }
 

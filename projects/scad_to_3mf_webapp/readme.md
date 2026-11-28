@@ -9,7 +9,7 @@ Webapp for every OpenSCAD script under `projects/`: shows its parts on the print
 | Step | What |
 |---|---|
 | 1 | `deno task start` in this folder (another port: `deno task start 8783`) |
-| 2 | http://127.0.0.1:8782/ , or straight to a script: http://127.0.0.1:8782/#video_light_softbox/video_light_softbox_veryos_V10.scad |
+| 2 | http://127.0.0.1:8782/ , or straight to a script: http://127.0.0.1:8782/#video_light_softbox/video_light_softbox_veryos_V11.scad |
 | 3 | pick the printer's bed, check the counts, change settings if needed |
 | 4 | Download 3MF, open it in the slicer with that printer, filament 1 PLA (or PETG), filament 2 TPU |
 
@@ -42,7 +42,7 @@ Everything else in the Customizer groups is a setting in the app, read from the 
 | piece | one object, a part per material, `extruder` set per part in `Metadata/model_settings.config`; copies share one mesh |
 | plates | rows from the deepest piece, 5 apart and from the edge, a new plate when one is full, each plate's pieces centred; a piece wider than the bed is turned 90° |
 | plate positions | as Bambu Studio and the Orca slicers place their plates (grid, 1.2 beds apart), so pieces land on their plates. **The slicer must use a printer with the bed chosen here** |
-| filament changes | counted per plate from the meshes, layers of 0.2, as the slicer orders a layer's filaments; Bambu Studio counts the same for the softbox V10 (4, 0, 1) |
+| filament changes | counted per plate from the meshes, layers of 0.2, as the slicer orders a layer's filaments; Bambu Studio counts the same for the softbox V10 (4, 0, 1) and V11 (4, 0, 50) |
 | no printer or filament settings | the slicer keeps its own; a 3MF's `project_settings.config` is read only when the file claims to be the slicer's own (`lessons_learned.md`) |
 
 ## How it works
@@ -63,6 +63,7 @@ Everything else in the Customizer groups is a setting in the app, read from the 
 | a script without `material` and `pieces` (disc_launcher V2) | 1 piece, 1 filament, its default part |
 | softbox V10 in headless Chrome, A2L bed | 42 pieces on 3 plates, rendered in about 2 s with the nightly |
 | that 3MF in Bambu Studio 2.9 CLI with the user's A2L PETG + TPU settings | plates as written; plate 1 (frames) 4 changes, 195 min; plate 2 (covers) 0, 182 min; plate 3 (clamps, screws) 1, 249 min |
+| softbox V11, screws lying, the same way | plates as written; plate 3 50 changes, 367 min |
 | the user's saved prime tower position (137, 183) | lies under frame_top: the CLI stops with a conflict. Without a saved position the slicer finds room |
 
 ## Open

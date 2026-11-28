@@ -1,5 +1,5 @@
 // Copyright (C) [Jonas Immanuel Frey] - Licensed under GPL
-// The settings as read from a script: the test's own and the video light softbox V10.
+// The settings as read from a script: the test's own and the newest video light softbox.
 import { assertEquals, assertThrows } from './check.js';
 import { f_a_o_group__from_scad, f_o_setting__by_name, f_a_s_material, f_a_s_define } from '../setting.module.js';
 
@@ -34,8 +34,14 @@ Deno.test('a material choice that does not start with all or both is a setting, 
     assertEquals(f_a_s_material(f_a_o_group__from_scad('/* [V] */\nmaterial = "both"; // [both,pla,tpu]\n')), ['pla', 'tpu']);
 });
 
-Deno.test('the softbox V10: its parts and its two filaments', async function(){
-    let a_o = f_a_o_group__from_scad(await Deno.readTextFile(new URL('../../../video_light_softbox/video_light_softbox_veryos_V10.scad', import.meta.url)));
+Deno.test('the newest softbox: its parts and its two filaments', async function(){
+    let o_url__folder = new URL('../../../video_light_softbox/', import.meta.url);
+    let a_s_name = [];
+    for await(let o_entry of Deno.readDir(o_url__folder)){
+        if(/^video_light_softbox_veryos_V\d+\.scad$/.test(o_entry.name)){ a_s_name.push(o_entry.name); }
+    }
+    a_s_name.sort(function(s_a, s_b){ return s_a.localeCompare(s_b, 'en', { numeric: true }); });
+    let a_o = f_a_o_group__from_scad(await Deno.readTextFile(new URL(a_s_name.at(-1), o_url__folder)));
     let o = f_o_setting__by_name(a_o);
     assertEquals(f_a_s_material(a_o), ['pla', 'tpu']);
     assertEquals(o.part.a_o_option.length, 10);

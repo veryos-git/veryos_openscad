@@ -98,7 +98,7 @@ PROJECTS = {
     "ring_sizer2": [("ring_sizer2.scad", [("sizer", "Disk with the measuring rings")])],
     "veryos_logo_cube": [("V2/veryos_logo_cubeV2.scad", [
         ("cube", "Logo from the front and from the side")])],
-    "video_light_softbox": [("video_light_softbox_veryos_V10.scad",
+    "video_light_softbox": [("video_light_softbox_veryos_V11.scad",
         "assembly frame_top frame_front light_clamp screw fabric_clamp thumb_screw wallcover_big wallcover_small")],
     "vorhangstangeschrankadapter": [("vorhangstangeschrankadapter.scad", [
         ("holder", "Rod holder, two identical ones are needed")])],
@@ -138,6 +138,7 @@ CAMERA = {
     ("rechargable_motor_power_kit_turntable", "screw"): "55,0,115",
     ("video_light_softbox", "frame_top"): "125,0,25",
     ("video_light_softbox", "frame_front"): "125,0,25",
+    ("video_light_softbox", "screw"): "55,0,115",
     ("video_light_softbox", "thumb_screw"): "55,0,115",
     ("veryos_logo_cube", "cube"): "75,0,45",
     ("puppentheater_magnet", "section"): "90,0,90",
