@@ -9,7 +9,7 @@ Webapp for every OpenSCAD script under `projects/`: shows its parts on the print
 | Step | What |
 |---|---|
 | 1 | `deno task start` in this folder (another port: `deno task start 8783`) |
-| 2 | http://127.0.0.1:8782/ , or straight to a script: http://127.0.0.1:8782/#video_light_softbox/video_light_softbox_veryos_V11.scad |
+| 2 | http://127.0.0.1:8782/ , or straight to a script: http://127.0.0.1:8782/#video_light_softbox/video_light_softbox_veryos_V12.scad |
 | 3 | pick the printer's bed, check the counts, change settings if needed |
 | 4 | Download 3MF, open it in the slicer with that printer, filament 1 PLA (or PETG), filament 2 TPU |
 
@@ -42,7 +42,7 @@ Everything else in the Customizer groups is a setting in the app, read from the 
 | piece | one object, a part per material, `extruder` set per part in `Metadata/model_settings.config`; copies share one mesh |
 | plates | rows from the deepest piece, 5 apart and from the edge, a new plate when one is full, each plate's pieces centred; a piece wider than the bed is turned 90° |
 | plate positions | as Bambu Studio and the Orca slicers place their plates (grid, 1.2 beds apart), so pieces land on their plates. **The slicer must use a printer with the bed chosen here** |
-| filament changes | counted per plate from the meshes, layers of 0.2, as the slicer orders a layer's filaments; Bambu Studio counts the same for the softbox V10 (4, 0, 1) and V11 (4, 0, 50) |
+| filament changes | counted per plate from the meshes, layers of 0.2, as the slicer orders a layer's filaments; Bambu Studio counts the same for the softbox V10 (4, 0, 1), V11 (4, 0, 50) and V12's frames (8) |
 | no printer or filament settings | the slicer keeps its own; a 3MF's `project_settings.config` is read only when the file claims to be the slicer's own (`lessons_learned.md`) |
 
 ## How it works

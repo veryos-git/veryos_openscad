@@ -52,6 +52,7 @@ label("thread", [-64, top + 5], [-6.5, top - 9], "right");
 label("foot", [66, 12], [50, 5]);
 label("rail", [66, 3], [51, -2.5]);
 label("hook", [66, -7], [52, -7]);
+label("TPU rail", [66, -16], [51.5, -4.7]);
 label("frame_top", [-64, -3], [-45, -3], "right");
 label("TPU pad", [-64, 40], [-4, 33], "right");
 label("TPU seat", [-64, -13], [-37.5, -0.3], "right");

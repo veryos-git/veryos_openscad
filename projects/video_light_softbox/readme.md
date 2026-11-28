@@ -9,11 +9,12 @@ Fully printed softbox for a flat cuboid video light. The sizes are parameters; t
 | V8 | `video_light_softbox_veryos_V8.scad` | `archive/` | printed 2026-11-28: the light fits, the screws are a bit short; no way to hold the fabric at the corners (`problems/v8`) |
 | V9 | `video_light_softbox_veryos_V9.scad` | `archive/` | screws 36 instead of 30, new part fabric_clamp. Printed 2026-11-28 in PETG on the A2L (`v9.3mf`): "everything works" |
 | V10 | `video_light_softbox_veryos_V10.scad` | `archive/` | TPU tip on the screws, TPU light seat in frame_top, TPU lip faces in frame_front; screws print standing. Not printed |
-| V11 | `video_light_softbox_veryos_V11.scad` | here | V10 with the screws lying again, TPU tip kept (the user's choice). **Not printed yet** |
+| V11 | `video_light_softbox_veryos_V11.scad` | `archive/` | V10 with the screws lying again, TPU tip kept (the user's choice). Not printed |
+| V12 | `video_light_softbox_veryos_V12.scad` | here | V11 with TPU on the rails' faces the light clamps slide on. **Not printed yet** |
 
 Until 2026-11-28 this folder was `softbox_smallrig_40W`, and V7 and V8 were `softbox_smallrig_40WV1.scad` and `softbox_smallrig_40WV2.scad`.
 
-3MF with every part on its filament and plate: the webapp in `projects/scad_to_3mf_webapp` (`deno task start` there, then http://127.0.0.1:8782/#video_light_softbox/video_light_softbox_veryos_V11.scad).
+3MF with every part on its filament and plate: the webapp in `projects/scad_to_3mf_webapp` (`deno task start` there, then http://127.0.0.1:8782/#video_light_softbox/video_light_softbox_veryos_V12.scad).
 
 ![section through a light clamp](section.png)
 
@@ -23,15 +24,29 @@ Until 2026-11-28 this folder was `softbox_smallrig_40W`, and V7 and V8 were `sof
 
 | File | What |
 |---|---|
-| `video_light_softbox_veryos_V11.scad` | the generator, standalone, no libraries. `part`: all parts on the bed, assembly, and each part in its print orientation. `material`: `all`, `pla` or `tpu`. `pieces`: what one softbox needs, for the webapp |
-| `video_light_softbox_veryos_V11.3mf` | all 42 pieces from the webapp on 3 plates of the A2L (330 × 320), PLA on filament 1, TPU on filament 2 |
+| `video_light_softbox_veryos_V12.scad` | the generator, standalone, no libraries. `part`: all parts on the bed, assembly, and each part in its print orientation. `material`: `all`, `pla` or `tpu`. `pieces`: what one softbox needs, for the webapp |
+| `video_light_softbox_veryos_V12.3mf` | all 42 pieces from the webapp on 3 plates of the A2L (330 × 320), PLA on filament 1, TPU on filament 2 |
 | `rendered_parts/` | every part under its name, TPU in red |
-| `section.png`, `section_fabric_clamp.png`, `section.py` | names inside the light clamp (foot, rail, hook, thread, TPU pad and seat) and the fabric clamp (back jaw, roof, bar, tongue, slit, bead, TPU skin); the script draws both from the newest version |
+| `section.png`, `section_fabric_clamp.png`, `section.py` | names inside the light clamp (foot, rail, hook, thread, TPU pad, seat and rail) and the fabric clamp (back jaw, roof, bar, tongue, slit, bead, TPU skin); the script draws both from the newest version |
 | `pla_tpu_mm_example.3mf` | the user's example: V9's screw lying, its tip cut off and set to TPU |
-| `archive/` | V7, V8 and V9 with their STLs, V10 with its 3MF |
+| `archive/` | V7, V8 and V9 with their STLs, V10 and V11 with their 3MFs |
 | `problems/` | the V6 print's problems; `v6p2/`: the V7 print's, with the user's note on the grid; `v8/`: the V8 print's, with the sketch of a fabric clamp |
 | `cuboid_video_light_softboxV5.3mf`, `V6.3mf`, `V62.3mf`, `V5.stl`, `v6p2.3mf`, `v9.3mf` | print files of the V5, V6, V7 and V9 builds |
 | `readme_hgc.md` | original goal |
+
+## V12 against V11
+
+The user: "also use tpu on the parts where the light_clamp slides on". Only frame_top changes, `material = all` has V11's volume; fits unchanged, the TPU is flush.
+
+| Rail face | Light clamp there | TPU | In the print |
+|---|---|---|---|
+| top, from the light's seat to beyond the rails' ends, on both long sides | the feet stand and slide on it while the screw is loose | `tpu_skin` 0.6, joined to the light's seat | on the bed, the seat's 3 layers: no extra changes |
+| underside, from 0.1 beyond the frame's wall to the rail's end | the hooks pull at it once the screw is tight: holds the clamp along the rail | 0.6 | the rails' top 3 layers, at 4.4 to 5.0 |
+
+| Sliced, A2L, PETG + TPU 95A | Filament changes | Time | Filament |
+|---|---|---|---|
+| plate 1, V12: frame_top, frame_front | 8 | 3 h 34 min | 86.7 g PETG (84.1 in the parts), 9.0 g TPU (6.3 in the parts) |
+| plate 1, V11 | 4 | 3 h 15 min | 86.1 g PETG, 6.2 g TPU |
 
 ## V11 against V10
 
@@ -78,7 +93,7 @@ V11 lays the screws down again: plate 3 then needs 50 changes (V11 against V10 a
 |---|---|
 | fewest prints | 2 screws: the light no longer slides |
 | fabric slips on the lips | frame_front |
-| the light slips on its seat | frame_top |
+| the light slips on its seat, or the clamps along the rails | frame_top |
 
 ## V9 against V8
 
@@ -119,7 +134,7 @@ After the user's sketch (`problems/v8/image.png`): a U over a lip, one jaw with 
 | fabric_clamp | 8 | on its side | |
 | thumb_screw | 24: 16 for the covers, 8 for the fabric clamps | lying on its flat | |
 | light_clamp | 2 | on its side | |
-| frame_top | 1 | on its back face | light seat |
+| frame_top | 1 | on its back face | light seat, rails' top and underside |
 | wallcover_big | 2 | flat, lip up | |
 | frame_front | 1 | on its front face | lip faces |
 | wallcover_small | 2 | flat, lip up | |
@@ -161,6 +176,7 @@ The defaults are those for the SmallRig RM 40C.
 
 | Check | Result |
 |---|---|
+| V12's frame_top | `pla` 44.999 + `tpu` 3.276 = `all` 48.275 cm³, V11's volume; nightly and 2021.01 the same; TPU in 7 bodies: seat with the rails' tops, 4 rail undersides, 2 islands in the logo; open edges as before (33 nightly, 16 CGAL, the thread) |
 | V11's screw, lying | `pla` 4.226 + `tpu` 0.164 = `all` 4.390 cm³, nightly and 2021.01 the same, no open edges; TPU from z 0 to 10, on the bed; print_layout 42 bodies, its TPU 13 |
 | V10 against V9, `material = all` | light_clamp, fabric_clamp, thumb_screw, covers, frame_top, frame_front: same volume; screw 4.663 cm³ (V9 4.389) |
 | V10 `pla` + `tpu` | add up to `all` for every part: frame_top 46.087 + 2.188, frame_front 87.301 + 1.954 (8 skins), screw 4.498 + 0.166; nightly and 2021.01 the same; no open edges but CGAL's 16 in frame_top's thread, 6-digit ASCII as before |
