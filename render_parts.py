@@ -50,6 +50,8 @@ PROJECTS = {
             ("print_all", "All looks and both backplates on the bed, one print",
              {"part": "print_all"})])],
     "esp32_unofficial": [("esp32_unofficial_enclosureV1.scad", "assembly base lid screw")],
+    "fdm_marionettes/cross_frame": [("cross_frame_veryos_V1.scad",
+        "assembly top_frame bot_frame frame_screw")],
     "finger_claws": [("finger_clawsV3.scad", "assembly sleeve claw")],
     "lichterkette": [("lichterketteV3.scad", "assembly section bulb clip")],
     "logo_branding_stamp": [("logo_stampV1.scad", [
@@ -125,6 +127,7 @@ CAMERA = {
     ("door_knob_generator", "styles"): "35,0,0",
     ("door_knob_generator", "print_all"): "35,0,0",
     ("esp32_unofficial", "screw"): "55,0,115",
+    ("fdm_marionettes/cross_frame", "frame_screw"): "55,0,115",
     ("matchbox", "print_all"): "20,0,0",
     ("matchbox", "sizes"): "40,0,0",
     ("motor_train", "section"): "90,0,0",
