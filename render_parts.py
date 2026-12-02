@@ -60,6 +60,7 @@ PROJECTS = {
     "mikrofonarm_tischklemme": [("mikrofonarm_tischklemmeV5.scad", "assembly clamp screw")],
     "motor_train": [("motor_train_veryos_V1.scad",
         "assembly open section frame body wheel axle gear worm screw cap")],
+    "motor_train/rails": [("motor_train_rails_veryos_V1.scad", "assembly straight curve")],
     "multimaterial_tpu_pla_ball_joints": [("tpu_pla_ball_joint_veryos_V1.scad",
         "types print test socket ball strip assembly")],
     "OMM_open_microscope_motorization/enclosure": [("omm_enclosureV7.scad", "assembly base lid")],

@@ -9,6 +9,7 @@ A small locomotive, a shunter, that drives itself: enclosure for Bambu Lab's Rec
 | `motor_train_veryos_V1.scad` | the generator, standalone, no libraries. `part`: `print_layout` (default), `assembly`, `open`, `section`, one per part |
 | `motor_train_veryos_V1.3mf` | all 12 pieces on one plate of 256 × 256, each its own object, made with `projects/scad_to_3mf_webapp` |
 | `rendered_parts/` | every part under its name |
+| `rails/` | track for it: a straight and a curve, see `rails/readme.md` |
 
 ## Parts
 
