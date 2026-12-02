@@ -56,6 +56,8 @@ PROJECTS = {
         ("stamp", "Stamp, the mirrored logo on its face")])],
     "matchbox": [("matchbox_veryos_V2.scad", "sizes print_all assembly print tray sleeve")],
     "mikrofonarm_tischklemme": [("mikrofonarm_tischklemmeV5.scad", "assembly clamp screw")],
+    "motor_train": [("motor_train_veryos_V1.scad",
+        "assembly open section frame body wheel axle gear worm screw cap")],
     "multimaterial_tpu_pla_ball_joints": [("tpu_pla_ball_joint_veryos_V1.scad",
         "types print test socket ball strip assembly")],
     "OMM_open_microscope_motorization/enclosure": [("omm_enclosureV7.scad", "assembly base lid")],
@@ -113,6 +115,7 @@ PREVIEW = {"assembly", "assembled", "folded", "grid", "open", "sizes", "styles",
 PREVIEW |= {("multimaterial_tpu_pla_ball_joints", name) for name in "types print test socket ball strip".split()}
 PREVIEW |= {("paper_light_box", name) for name in "section assembly_puck section_puck".split()}
 PREVIEW |= {("video_light_softbox", name) for name in "frame_top frame_front screw".split()}
+PREVIEW |= {("motor_train", "section")}
 # OpenSCAD looks from the front right, 35 degrees down. Tiles that hide their shape from there
 # get another camera rotation x, y, z.
 CAMERA = {
@@ -124,6 +127,8 @@ CAMERA = {
     ("esp32_unofficial", "screw"): "55,0,115",
     ("matchbox", "print_all"): "20,0,0",
     ("matchbox", "sizes"): "40,0,0",
+    ("motor_train", "section"): "90,0,0",
+    ("motor_train", "screw"): "55,0,115",
     ("multimaterial_tpu_pla_ball_joints", "types"): "75,0,0",
     ("paper_light_box", "section"): "65,0,60",
     ("paper_light_box", "box_back"): "65,0,150",
