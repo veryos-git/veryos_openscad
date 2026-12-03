@@ -52,6 +52,8 @@ PROJECTS = {
     "esp32_unofficial": [("esp32_unofficial_enclosureV1.scad", "assembly base lid screw")],
     "fdm_marionettes/cross_frame": [("cross_frame_veryos_V1.scad",
         "assembly top_frame bot_frame frame_screw")],
+    "fdm_marionettes/marionette": [("simple_marionette_veryos_V1.scad",
+        "puppet hanging joint_test link body head foot")],
     "finger_claws": [("finger_clawsV3.scad", "assembly sleeve claw")],
     "lichterkette": [("lichterketteV3.scad", "assembly section bulb clip")],
     "logo_branding_stamp": [("logo_stampV1.scad", [
@@ -120,6 +122,8 @@ PREVIEW |= {("multimaterial_tpu_pla_ball_joints", name) for name in "types print
 PREVIEW |= {("paper_light_box", name) for name in "section assembly_puck section_puck".split()}
 PREVIEW |= {("video_light_softbox", name) for name in "frame_top frame_front screw".split()}
 PREVIEW |= {("motor_train", "section")}
+# 36 loose pieces: a full render in OpenSCAD 2021.01 joins them one by one.
+PREVIEW |= {("fdm_marionettes/marionette", name) for name in "puppet hanging joint_test".split()}
 # OpenSCAD looks from the front right, 35 degrees down. Tiles that hide their shape from there
 # get another camera rotation x, y, z.
 CAMERA = {
@@ -130,6 +134,10 @@ CAMERA = {
     ("door_knob_generator", "print_all"): "35,0,0",
     ("esp32_unofficial", "screw"): "55,0,115",
     ("fdm_marionettes/cross_frame", "frame_screw"): "55,0,115",
+    ("fdm_marionettes/marionette", "puppet"): "35,0,0",
+    ("fdm_marionettes/marionette", "hanging"): "80,0,70",
+    ("fdm_marionettes/marionette", "head"): "60,0,200",
+    ("fdm_marionettes/marionette", "foot"): "55,0,205",
     ("matchbox", "print_all"): "20,0,0",
     ("matchbox", "sizes"): "40,0,0",
     ("motor_train", "section"): "90,0,0",
