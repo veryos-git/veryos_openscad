@@ -3,6 +3,7 @@
 // kind's part of the page is: see calendar.page.module.js.
 
 import { f_o_letter } from './origami_letter.module.js';
+import { s_html__logo_option } from './dom.module.js';
 
 let o_page = null;
 
@@ -27,7 +28,7 @@ let o_s_html = {
             <h2>Folds</h2>
             <label class="row"><span title="Length of each cut dash of a fold">Dash</span><span class="field"><input type="number" name="n_mm__dash" min="0.2" max="50" step="0.1" required><i>mm</i></span></label>
             <label class="row"><span title="Uncut between the dashes of a fold, and at both ends of each piece of it: no dash touches the outline or lies where two folds cross">Gap</span><span class="field"><input type="number" name="n_mm__gap" min="0.2" max="50" step="0.1" required><i>mm</i></span></label>
-            <label class="row"><span title="In dots in the top left corner, beside the diagonal: a point of the star. Left out where the corner square is too small for it">VeryOS logo in a corner</span><input type="checkbox" class="switch" name="b_logo"></label>
+            <label class="row"><span title="Cut in dots into the top left corner, beside the diagonal: a point of the star. Left out where the corner square is too small for it">Logo in a corner</span><select name="s_logo">${s_html__logo_option}</select></label>
             <p class="note" id="el_fold"></p>
         </div>`,
     legend: `
@@ -50,7 +51,7 @@ let o_part = {
         let n_s = o_setting.n_mm__square;
         document.getElementById('el_letter_size').textContent = `Size ${f_s(n_s)} × ${f_s(n_s)} mm, the square's side: step 2, Square.`;
         document.getElementById('el_letter').textContent = `Folded, the letter is ${f_s(n_s / 3)} × ${f_s(n_s / 3)} mm, as large as the middle square.`;
-        document.getElementById('el_fold').textContent = o_setting.b_logo && !f_o_letter(o_setting).b_logo_fit
+        document.getElementById('el_fold').textContent = o_setting.s_logo !== 'none' && !f_o_letter(o_setting).b_logo_fit
             ? 'The corner square is too small for the logo: left out.' : '';
     },
     f_s_screen: function(){ return ''; },

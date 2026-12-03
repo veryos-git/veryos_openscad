@@ -124,7 +124,7 @@ legend{ padding: 0; }
 .field{ display: flex; flex: none; align-items: center; gap: 6px; }
 .field i{ width: 22px; color: var(--s_col__muted); font-size: 12px; font-style: normal; }
 .field b{ color: var(--s_col__muted); font-weight: 400; }
-input[type=number], select{
+input[type=number], input[type=text], input[type=color], select{
     height: 30px;
     padding: 0 7px;
     border: 1px solid var(--s_col__line);
@@ -133,7 +133,10 @@ input[type=number], select{
     color: var(--s_col__text);
     font: inherit;
 }
-input[type=number]{ width: 78px; }
+input[type=number], input[type=color]{ width: 78px; }
+input[type=color]{ padding: 2px; cursor: pointer; }
+/* words: as wide as their row leaves */
+.row input[type=text]{ flex: 1; min-width: 0; }
 /* a slider, its value behind it */
 input[type=range]{ width: 130px; margin: 0; accent-color: var(--s_col__gold); }
 .field output{ width: 44px; color: var(--s_col__muted); font-size: 12px; text-align: right; }
@@ -188,9 +191,9 @@ input.switch:checked::after{ background: var(--s_col__black); transform: transla
 .seg span:hover{ color: var(--s_col__text); }
 .seg :checked + span{ background: var(--s_col__raised); color: var(--s_col__text); }
 .seg :disabled + span{ opacity: .4; cursor: default; }
-/* a sheet that has a picture */
+/* a sheet that has a picture, or a text */
 .seg .has span::after{ content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 7px; border-radius: 50%; background: var(--s_col__gold); vertical-align: middle; }
-#el_picture_sheet{ display: flex; margin-bottom: 12px; }
+#el_picture_sheet, #el_text_sheet{ display: flex; margin-bottom: 12px; }
 /* one of a few, each with a line about it */
 .pick{ display: grid; gap: 6px; margin-bottom: 10px; }
 .pick label{ display: flex; align-items: baseline; gap: 9px; padding: 7px 10px; border: 1px solid var(--s_col__line); border-radius: 6px; cursor: pointer; }
@@ -247,6 +250,8 @@ button[aria-pressed=true]{ border-color: var(--s_col__gold); background: #f0b750
     .sheet .hit{ fill: transparent; stroke: none; cursor: move; pointer-events: all; touch-action: none; }
     .sheet .hit:hover{ fill: #f0b75030; }
     .sheet .hit.selected{ stroke: var(--s_col__gold); stroke-width: 3px; fill: #f0b75030; }
+    /* a text to take hold of, in its step */
+    .sheet rect.hit:not(.selected){ stroke: #9aa0a0; stroke-dasharray: 3 3; }
     .sheet .frame{ fill: none; stroke: var(--s_col__gold); stroke-width: 1.5px; }
     /* its handles cut off */
     .sheet .frame.crop{ stroke-dasharray: 6 4; }
@@ -263,7 +268,7 @@ button[aria-pressed=true]{ border-color: var(--s_col__gold); background: #f0b750
     .sheet line.match{ stroke: var(--s_col__gold); stroke-dasharray: 4 3; }
     .sheet text.match{ fill: #101517; font-family: system-ui, sans-serif; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
     body[data-match] .sheet.matching{ cursor: crosshair; touch-action: none; }
-    body[data-match=from] .sheet.matching .cut{ opacity: .3; }
+    body[data-match=from] .sheet.matching :is(.cut, .text){ opacity: .3; }
     body[data-match=to] .sheet.matching .picture{ opacity: .55; }
 }
 /* A narrow window: the sheet on top, the settings under it. On the screen only: a
@@ -293,8 +298,8 @@ button[aria-pressed=true]{ border-color: var(--s_col__gold); background: #f0b750
     body{ display: block; background: #ffffff; }
     #el_app, #el_stage, #el_view, #el_scroll{ display: block; height: auto; padding: 0; overflow: visible; }
     .sheet{ margin: 0; overflow: hidden; break-after: page; }
-    body[data-print=cut] .picture{ display: none; }
-    body[data-print=picture] .has_picture .cut{ display: none; }
+    body[data-print=cut] :is(.picture, .text){ display: none; }
+    body[data-print=picture] .has_print .cut{ display: none; }
 }
 </style>
 <style id="el_style__page"></style>
@@ -311,8 +316,9 @@ button[aria-pressed=true]{ border-color: var(--s_col__gold); background: #f0b750
         <button type="button" data-step="paper"><b>1</b>Paper</button>
         <button type="button" data-step="pattern"><b>2</b><span id="el_step_name"></span></button>
         <button type="button" data-step="picture"><b>3</b>Picture</button>
-        <button type="button" data-step="cut"><b>4</b>Cuts</button>
-        <button type="button" data-step="output"><b>5</b>Print and cut</button>
+        <button type="button" data-step="text"><b>4</b>Text</button>
+        <button type="button" data-step="cut"><b>5</b>Cuts</button>
+        <button type="button" data-step="output"><b>6</b>Print and cut</button>
     </nav>
     <!-- the saved projects, see project.module.js -->
     <!-- busy until the page has all it kept and the saved projects are listed -->
@@ -448,6 +454,36 @@ button[aria-pressed=true]{ border-color: var(--s_col__gold); background: #f0b750
                 <h2>Matching 4 points</h2>
                 <p class="note">Over the sheet: what to click next. Zoom in to hit a point. On the cut pattern a click snaps to the nearest corner or middle of the pattern and of its parts; hold Alt to place it freely.</p>
             </div>
+            <p class="next"><button type="button" class="ghost" data-step="text">Next: Text →</button></p>
+        </section>
+
+        <section class="step" data-step="text" hidden>
+            <p class="lead">Words printed on the sheet, over its pictures: a name, a number on a door, a note for whoever folds it. They are in the print and its files; the cutting file has none.</p>
+            <fieldset class="seg sheet_choice" id="el_text_sheet" aria-label="The texts of the">
+                <label><input type="radio" name="s_sheet__text" value="front"><span>Front sheet</span></label>
+                <label><input type="radio" name="s_sheet__text" value="back"><span>Back sheet</span></label>
+            </fieldset>
+            <div class="group">
+                <h2 id="el_text_title">Texts</h2>
+                <div class="buttons">
+                    <button type="button" id="el_text_add" title="A new text in the pattern's middle: type its words, drag it to its place">Add a text</button>
+                    <button type="button" id="el_text_remove" title="The chosen text leaves the sheet">Remove it</button>
+                </div>
+                <p class="note" id="el_text_hint"></p>
+            </div>
+            <fieldset id="el_text" hidden>
+                <div class="group">
+                    <h2>The chosen text</h2>
+                    <label class="row"><span>Words</span><input type="text" name="text__s_text" maxlength="200" autocomplete="off"></label>
+                    <div class="row"><span title="The text's middle, from the left edge and from the top edge of the pattern's box">Middle</span><span class="field"><input type="number" name="text__n_mm__x" aria-label="Text's middle x" step="any"><b>/</b><input type="number" name="text__n_mm__y" aria-label="Text's middle y" step="any"><i>mm</i></span></div>
+                    <label class="row"><span title="The size of its font: about what a tall letter and one that hangs below the line span together. 4 mm is the print of a book">Letter height</span><span class="field"><input type="number" name="text__n_mm__size" min="1" max="300" step="any"><i>mm</i></span></label>
+                    <label class="row"><span title="Around its middle, with the clock. -90 reads upwards, from the sheet's right">Turned</span><span class="field"><input type="number" name="text__n_deg" min="-360" max="360" step="any"><i>°</i></span></label>
+                    <label class="row"><span>Colour</span><span class="field"><input type="color" name="text__s_colour"><i></i></span></label>
+                    <p class="note">On the sheet: click a text to choose it, drag it to move it. One line each; for more lines, more texts.</p>
+                </div>
+            </fieldset>
+            <!-- the words a kind of pattern writes itself, see its part of the page -->
+            <div data-slot="text"></div>
             <p class="next"><button type="button" class="ghost" data-step="cut">Next: Cuts →</button></p>
         </section>
 
@@ -465,16 +501,16 @@ button[aria-pressed=true]{ border-color: var(--s_col__gold); background: #f0b750
             <p class="lead" id="el_output_lead"></p>
             <div class="group">
                 <h2>Print</h2>
-                <fieldset class="pick" aria-label="What a sheet with a picture shows in the print">
-                    <label><input type="radio" name="s_print" value="picture"><span>The pictures<small>the real thing, on card</small></span></label>
-                    <label><input type="radio" name="s_print" value="both"><span>Pictures with cut lines<small>to see where the cuts fall on a picture</small></span></label>
+                <fieldset class="pick" aria-label="What a sheet with a picture or a text shows in the print">
+                    <label><input type="radio" name="s_print" value="picture"><span>The pictures<small>and the texts: the real thing, on card</small></span></label>
+                    <label><input type="radio" name="s_print" value="both"><span>Pictures with cut lines<small>and the texts: to see where the cuts fall on them</small></span></label>
                     <label><input type="radio" name="s_print" value="cut"><span>Cut lines only<small>a trial on plain paper, to cut and compare</small></span></label>
                 </fieldset>
                 <label class="row"><span title="The picture is printed this far over the edge of the pattern's box, so that a cut a little beside the edge shows no white">Bleed</span><span class="field"><input type="number" name="n_mm__bleed" min="0" max="20" step="0.5" required><i>mm</i></span></label>
                 <label class="row"><span title="Outside the pattern's box, cut off with the rest of the sheet: marks that point along the box's edges, and a line of a known length to lay a ruler on">Crop marks and ruler line</span><input type="checkbox" class="switch" name="b_print_guide"></label>
                 <label class="row"><span title="Moves the whole print on its page. If a trial shows the print 0.5 left of the cuts: 0.5">Shift right</span><span class="field"><input type="number" name="n_mm__print_x" min="-20" max="20" step="0.1" required><i>mm</i></span></label>
                 <label class="row"><span title="If a trial shows the print 0.5 below the cuts: 0.5">Shift up</span><span class="field"><input type="number" name="n_mm__print_y" min="-20" max="20" step="0.1" required><i>mm</i></span></label>
-                <button type="button" class="main" id="el_print" title="Every sheet of the pattern on a page as large as the sheet of paper; a sheet without a picture shows its cut lines"></button>
+                <button type="button" class="main" id="el_print" title="Every sheet of the pattern on a page as large as the sheet of paper; a sheet with neither picture nor text shows its cut lines"></button>
                 <p class="note" id="el_print_note"></p>
             </div>
             <div class="group">
@@ -517,8 +553,8 @@ button[aria-pressed=true]{ border-color: var(--s_col__gold); background: #f0b750
             <button type="button" id="el_match_cancel" title="Leaves the picture as it was; also the Esc key">Cancel</button>
         </div>
         <div id="el_view"><div id="el_scroll">
-            <div class="sheet" id="el_sheet__front" data-sheet="front"><svg xmlns="http://www.w3.org/2000/svg"><g class="printed"><g class="picture"></g><g class="line"></g></g><g class="screen"></g></svg></div>
-            <div class="sheet" id="el_sheet__back" data-sheet="back"><svg xmlns="http://www.w3.org/2000/svg"><g class="printed"><g class="picture"></g><g class="line"></g></g><g class="screen"></g></svg></div>
+            <div class="sheet" id="el_sheet__front" data-sheet="front"><svg xmlns="http://www.w3.org/2000/svg"><g class="printed"><g class="picture"></g><g class="text"></g><g class="line"></g></g><g class="screen"></g></svg></div>
+            <div class="sheet" id="el_sheet__back" data-sheet="back"><svg xmlns="http://www.w3.org/2000/svg"><g class="printed"><g class="picture"></g><g class="text"></g><g class="line"></g></g><g class="screen"></g></svg></div>
         </div></div>
     </section>
 </main>

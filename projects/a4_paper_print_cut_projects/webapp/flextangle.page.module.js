@@ -2,7 +2,8 @@
 // The flextangle's part of the page: its fields in the panel and its words. What a
 // kind's part of the page is: see calendar.page.module.js.
 
-import { n_mm__logo_min, f_o_net } from './flextangle.module.js';
+import { n_mm__logo_min, f_o_net, f_a_o_text } from './flextangle.module.js';
+import { s_html__logo_option } from './dom.module.js';
 
 let o_page = null;
 
@@ -28,8 +29,14 @@ let o_s_html = {
             <h2>Folds</h2>
             <label class="row"><span title="Length of each cut dash of a fold">Dash</span><span class="field"><input type="number" name="n_mm__dash" min="0.2" max="50" step="0.1" required><i>mm</i></span></label>
             <label class="row"><span title="Uncut between the dashes of a fold, and at both its ends: no dash touches the outline or another fold">Gap</span><span class="field"><input type="number" name="n_mm__gap" min="0.2" max="50" step="0.1" required><i>mm</i></span></label>
-            <label class="row"><span title="In dots on the first glue tab, hidden once the flextangle is glued. Left out where the tab is too small for it">VeryOS logo on a glue tab</span><input type="checkbox" class="switch" name="b_logo"></label>
+            <label class="row"><span title="Cut in dots into the first glue tab, hidden once the flextangle is glued. Left out where the tab is too small for it">Logo on a glue tab</span><select name="s_logo">${s_html__logo_option}</select></label>
             <p class="note" id="el_fold"></p>
+        </div>`,
+    text: `
+        <div class="group">
+            <h2>Glue tabs</h2>
+            <label class="row"><span title="Printed on the six glue tabs along the top and on the two end tabs, on the face that takes the glue: hidden once the flextangle is glued. Black with a white rim, to read on any picture. Left out on a tab too small for it, and on the tab the logo is cut into">'glue' on the tabs</span><input type="checkbox" class="switch" name="b_glue"></label>
+            <p class="note" id="el_glue"></p>
         </div>`,
     legend: `
         <li><svg viewBox="0 0 30 10"><path d="M 2 5 H 30" stroke="#0000ff" stroke-width="1.5" stroke-dasharray="6 4"/></svg>valley fold: cut dashes, folded face to face</li>
@@ -55,8 +62,10 @@ let o_part = {
         let s_size = `${f_s(o_net.n_mm__x)} × ${f_s(o_net.n_mm__y)} mm`;
         document.getElementById('el_net_size').textContent = `Size ${s_size}, by its triangles: step 2, Shape.`;
         document.getElementById('el_net').textContent = `The net is ${s_size}: 6 × the height and the end tab wide, 2.5 × the base high.`;
-        document.getElementById('el_fold').textContent = o_setting.b_logo && o_net.o_logo.n_w < n_mm__logo_min
-            ? `The glue tab leaves the logo ${f_s(o_net.o_logo.n_w)} mm in width, less than ${n_mm__logo_min}: left out.` : '';
+        document.getElementById('el_fold').textContent = o_net.o_logo && !o_net.o_logo.b_fit
+            ? `The glue tab leaves the logo ${f_s(Math.max(o_net.o_logo.n_w, o_net.o_logo.n_h))} mm at its longer side, less than ${n_mm__logo_min}: left out.` : '';
+        let n_glue = f_a_o_text(o_setting).length;
+        document.getElementById('el_glue').textContent = !o_setting.b_glue ? '' : n_glue === 8 ? '' : n_glue === 0 ? 'The tabs are too small for it: left out.' : `On ${n_glue} of the 8 tabs: the others are too small for it, or carry the logo.`;
     },
     f_s_screen: function(){ return ''; },
     f_o_drag: function(){ return null; }

@@ -1,12 +1,12 @@
 // Copyright (C) [Jonas Immanuel Frey] - Licensed under GPL
 // The origami letter: its folds where the diagram has them, the middle square's cross
 // only when asked for, in pieces that meet only at their ends, the pinwheel turning one way; the dashes on their folds with their gaps;
-// the logo a margin inside its corner; a cutting file of the right size with the square
+// each logo a margin inside its corner; a cutting file of the right size with the square
 // at its place on the sheet, for the defaults and for the ends of the settings' ranges.
 
 import { o_setting__default as o_setting__default__own, n_mm__logo, n_mm__logo_margin, f_o_letter, f_a_o_line, f_a_a_n__anchor } from '../origami_letter.module.js';
 import { f_a_a_a_n__dash } from '../flextangle.module.js';
-import { f_a_n__at, f_n_len } from '../path.module.js';
+import { f_a_n__at, f_n_len, f_a_n__logo_size } from '../path.module.js';
 import { f_o_setting__default, f_a_n__box__file, f_s_svg } from '../sheet.module.js';
 
 // a letter's settings: what every project has and the letter's own
@@ -21,11 +21,15 @@ let assertAlmostEquals = function(n_a, n_b, n_tolerance, s_message = ''){
 
 let a_o_setting = [
     o_setting__default,
-    { ...o_setting__default, n_mm__square: 30, n_mm__dash: 0.2, n_mm__gap: 0.2 },
-    { ...o_setting__default, n_mm__square: 1000, b_middle_cross: true, n_mm__dash: 50, n_mm__gap: 50 },
-    { ...o_setting__default, n_mm__square: 123.5, b_middle_cross: true, n_mm__dash: 1.4, n_mm__gap: 3.9, b_logo: false },
-    // a corner square of 32: the logo and its margins need 34.2
-    { ...o_setting__default, n_mm__square: 96 }
+    { ...o_setting__default, s_logo: 'veryos' },
+    { ...o_setting__default, n_mm__square: 30, n_mm__dash: 0.2, n_mm__gap: 0.2, s_logo: 'veryos' },
+    { ...o_setting__default, n_mm__square: 1000, b_middle_cross: true, n_mm__dash: 50, n_mm__gap: 50, s_logo: 'tracetrove' },
+    { ...o_setting__default, n_mm__square: 123.5, b_middle_cross: true, n_mm__dash: 1.4, n_mm__gap: 3.9, s_logo: 'polyprints' },
+    // a corner square of 32: the VeryOS logo and its margins need 34.2
+    { ...o_setting__default, n_mm__square: 96, s_logo: 'veryos' },
+    // a corner square of 33.5: TraceTrove's logo, narrower, needs 33.2, PolyPrints' 35.1
+    { ...o_setting__default, n_mm__square: 100.5, s_logo: 'tracetrove' },
+    { ...o_setting__default, n_mm__square: 100.5, s_logo: 'polyprints' }
 ];
 
 let f_n_distance__segment = function(a_n, a_n_p, a_n_q){
@@ -119,14 +123,18 @@ for(let o_setting of a_o_setting){
         assert(o_line.a_a_o_seg.length === n_dash__all && o_line.s_colour === '#0000ff', `${o_line.a_a_o_seg.length} dashes in the file, ${n_dash__all} on the folds`);
     });
 
-    let b_logo = o_setting.b_logo && n_c >= n_mm__logo_margin * (2 + Math.SQRT2) + n_mm__logo * (1 + 31.2528266758 / 43.9095293518) - 1e-9;
+    // the logo's width and height, its longer side n_mm__logo; it needs its margins around both
+    let a_n__logo = o_setting.s_logo === 'none' ? null : f_a_n__logo_size(o_setting.s_logo, n_mm__logo);
+    let b_logo = Boolean(a_n__logo) && n_c >= n_mm__logo_margin * (2 + Math.SQRT2) + a_n__logo[0] + a_n__logo[1] - 1e-9;
 
-    Deno.test(`${s_name}: the logo is dots a margin inside the top left corner square, above its diagonal, and left out where the square is too small`, function(){
-        assert(o_letter.b_logo_fit === (n_c >= n_mm__logo_margin * (2 + Math.SQRT2) + n_mm__logo * (1 + 31.2528266758 / 43.9095293518) - 1e-9), 'fits');
+    Deno.test(`${s_name}: the logo is dots a margin inside the top left corner square, above its diagonal, and left out where the square is too small or no logo is chosen`, function(){
+        assert(o_letter.b_logo_fit === b_logo && (o_letter.o_logo === null) === (o_setting.s_logo === 'none'), 'fits');
         let o_line = f_a_o_line(o_setting).find(function(o_line){ return o_line.s_name === 'logo'; });
         assert(Boolean(o_line) === b_logo, `logo at ${n_c} a third`);
         if(!b_logo){ return; }
         let o = o_letter.o_logo;
+        assertAlmostEquals(Math.max(o.n_w, o.n_h), n_mm__logo, 1e-9, 'its longer side');
+        assert(o.n_w === a_n__logo[0] && o.n_h === a_n__logo[1], 'its shape');
         let a_a_n__corner = [[o.n_x, o.n_y], [o.n_x + o.n_w, o.n_y], [o.n_x, o.n_y + o.n_h], [o.n_x + o.n_w, o.n_y + o.n_h]];
         // from the top edge, from the diagonal y = x, from the upright fold x = a third
         assertAlmostEquals(Math.min(...a_a_n__corner.map(function(a_n){ return a_n[1]; })), n_mm__logo_margin, 1e-9, 'from the top');
@@ -172,13 +180,13 @@ for(let o_setting of a_o_setting){
     });
 }
 
-Deno.test('the defaults: 190 mm on A4, no cross in the middle square, dash 0.5 and gap 5 as the brief asks, 240 dashes, 268 with the cross, the logo in, the square 10 from the sheet\'s left, bottom and top', function(){
+Deno.test('the defaults: 190 mm on A4, no cross in the middle square, dash 0.5 and gap 5 as the brief asks, 240 dashes, 268 with the cross, no logo, the square 10 from the sheet\'s left, bottom and top', function(){
     let o = o_setting__default;
-    assert(o.n_mm__square === 190 && !o.b_middle_cross && o.n_mm__dash === 0.5 && o.n_mm__gap === 5 && o.b_logo && o.n_mm__sheet_x === 297 && o.n_mm__sheet_y === 210, JSON.stringify(o));
+    assert(o.n_mm__square === 190 && !o.b_middle_cross && o.n_mm__dash === 0.5 && o.n_mm__gap === 5 && o.s_logo === 'none' && o.n_mm__sheet_x === 297 && o.n_mm__sheet_y === 210, JSON.stringify(o));
     // a third 63.33: 10 dashes; a corner's diagonal 89.57: 15; half the middle's 44.78: 7
     let f_n_dash = function(o_setting){ return f_a_o_line(o_setting).find(function(o_line){ return o_line.s_name === 'fold'; }).a_a_o_seg.length; };
     assert(f_n_dash(o) === 12 * 10 + 8 * 15 && f_n_dash({ ...o, b_middle_cross: true }) === 12 * 10 + 8 * 15 + 4 * 7, 'dashes');
     let s_svg = f_s_svg(o, 'front');
     assert(s_svg.includes('id="front_outline" fill="none" stroke="#000000" stroke-width="0.2" d="M 10 10 L 200 10 L 200 200 L 10 200 Z"/>'), 'the outline on the sheet');
-    assert(s_svg.includes('id="front_logo"'), 'the logo');
+    assert(!s_svg.includes('id="front_logo"') && f_s_svg({ ...o, s_logo: 'veryos' }, 'front').includes('id="front_logo"'), 'the logo');
 });

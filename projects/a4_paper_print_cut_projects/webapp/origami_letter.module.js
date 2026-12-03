@@ -13,7 +13,7 @@
 // crossing to crossing: every piece starts and ends with a gap, so no dash lies where
 // two folds cross or touches the outline.
 
-import { f_o_line, n_ratio__logo, f_a_a_o_seg__logo_dot } from './path.module.js';
+import { f_o_line, f_a_n__logo_size, f_a_a_o_seg__logo_dot } from './path.module.js';
 import { f_a_a_a_n__dash } from './flextangle.module.js';
 
 // What a letter has of its own, beside what every project has, see sheet.module.js.
@@ -24,14 +24,15 @@ let o_setting__default = {
     b_middle_cross: false,
     n_mm__dash: 0.5,
     n_mm__gap: 5,
-    b_logo: true
+    // the logo cut in dots into a corner: 'none', or one of path.module.js's
+    s_logo: 'none'
 };
-// The logo: this wide, this far from the outline and from the diagonal.
+// The logo: its longer side this long, this far from the outline and from the diagonal.
 let n_mm__logo = 12;
 let n_mm__logo_margin = 4;
 
 // The square in mm, x to the right, y down, the top left corner at 0, 0: its outline,
-// the folds as lines from crossing to crossing, and the logo's place.
+// the folds as lines from crossing to crossing, and the logo's place, null without a logo.
 let f_o_letter = function(o_setting){
     let n_s = o_setting.n_mm__square;
     // a place by the thirds it lies at
@@ -57,14 +58,17 @@ let f_o_letter = function(o_setting){
     // margin from both: its bottom left corner is the one nearest the diagonal. It needs
     // the margin to the upright fold of the first third too, or is left out.
     let n_m = n_mm__logo_margin;
-    let n_h = n_mm__logo * n_ratio__logo;
-    let o_logo = { n_x: n_m * (1 + Math.SQRT2) + n_h, n_y: n_m, n_w: n_mm__logo, n_h };
+    let o_logo = null;
+    if(o_setting.s_logo !== 'none'){
+        let [n_w, n_h] = f_a_n__logo_size(o_setting.s_logo, n_mm__logo);
+        o_logo = { n_x: n_m * (1 + Math.SQRT2) + n_h, n_y: n_m, n_w, n_h };
+    }
 
     return {
         a_a_n__outline: [f_a_n(0, 0), f_a_n(3, 0), f_a_n(3, 3), f_a_n(0, 3)],
         a_a_a_n__fold,
         o_logo,
-        b_logo_fit: o_logo.n_x + o_logo.n_w + n_m <= n_s / 3
+        b_logo_fit: Boolean(o_logo) && o_logo.n_x + o_logo.n_w + n_m <= n_s / 3
     };
 };
 
@@ -77,8 +81,8 @@ let f_a_o_line = function(o_setting){
             return f_a_a_a_n__dash(a_a_n[0], a_a_n[1], o_setting.n_mm__dash, o_setting.n_mm__gap);
         }).map(function(a_a_n){ return [f_o_line(a_a_n[0], a_a_n[1])]; }) }
     ];
-    if(o_setting.b_logo && o_letter.b_logo_fit){
-        a_o_line.push({ s_name: 'logo', s_colour: '#808080', a_a_o_seg: f_a_a_o_seg__logo_dot([o_letter.o_logo.n_x, o_letter.o_logo.n_y], o_letter.o_logo.n_w, false) });
+    if(o_letter.b_logo_fit){
+        a_o_line.push({ s_name: 'logo', s_colour: '#808080', a_a_o_seg: f_a_a_o_seg__logo_dot(o_setting.s_logo, [o_letter.o_logo.n_x, o_letter.o_logo.n_y], o_letter.o_logo.n_w, false) });
     }
     // last: a cutter that keeps the file's order cuts the folds before the square comes loose
     let a_a_n = o_letter.a_a_n__outline;

@@ -35,7 +35,8 @@ Deno.test('the calendar\'s place: from the sheet\'s bottom left corner, drawn fr
 });
 
 Deno.test('print and cutting file meet: the file\'s box lies on the sheet where the print draws the calendar', function(){
-    for(let o_setting of [o_setting__default, o_setting__upright, { ...o_setting__upright, b_sheet_dot: false }, { ...o_setting__upright, b_sheet_dot: false, b_outline: false }]){
+    // the last: neither the sheet's dots nor the calendar's edge, the back's file holds the logo alone
+    for(let o_setting of [o_setting__default, o_setting__upright, { ...o_setting__upright, b_sheet_dot: false }, { ...o_setting__upright, b_sheet_dot: false, b_outline: false, s_logo: 'veryos' }]){
         for(let s_sheet of ['front', 'back']){
             // the print: the file's own paths, moved by the calendar's corner
             let [n_x, n_y] = f_a_n__pattern(o_setting);

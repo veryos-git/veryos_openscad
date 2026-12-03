@@ -1,14 +1,15 @@
 // Copyright (C) [Jonas Immanuel Frey] - Licensed under GPL
 // The page: the home page with the kinds of pattern and the saved projects, and the
 // project on screen: the steps and their settings, the sheets as they are drawn and
-// printed, the pointer on them, and the pictures' files. What a kind of pattern has of
+// printed, the pointer on them, the texts, and the pictures' files. What a kind of pattern has of
 // its own on the page is its part, see calendar.page.module.js.
 
 import { f_o_picture, f_a_n__px, f_a_n__size, f_n_dpi, f_a_n__from_px, f_a_n__to_px, f_a_n__handle, f_a_n__handle__shown, f_a_n__handle__turn, f_f_b__in, f_o_picture__fitted, f_o_picture__spread, f_o_picture__resized, f_o_picture__turned, f_o_picture__scaled, f_o_picture__cut, f_o_picture__cropped, f_o_picture__stretched, f_o_picture__skewed, f_a_o_picture__split, a_s_name__look, f_b_look } from './picture.module.js';
 import {
     f_o_setting__default, f_a_n__size__pattern, f_a_n__pattern, f_a_n__distance, f_a_n__bleed, f_a_n__box__file, f_s_svg, f_a_s_problem, f_a_a_n__anchor, f_a_a_n__spot,
-    f_s_picture__sheet, f_s_line__sheet, f_s_svg__page
+    f_s_picture__sheet, f_s_text__sheet, f_s_line__sheet, f_s_svg__page
 } from './sheet.module.js';
+import { f_o_text } from './text.module.js';
 import { f_a_n_h, f_a_n__mapped, f_s_problem__match, f_a_n__snapped, f_n_px__per_mm, f_a_n__warped } from './match.module.js';
 import { f_a_n__png_sized, f_a_v__pdf } from './file.module.js';
 import { f_o_panel__project, f_o_response__server, f_s_url__project } from './project.module.js';
@@ -25,6 +26,10 @@ let s_key__storage = 'paper_advent_calendar';
 // the sheets a pattern can have; which of them it has is its kind's a_o_sheet
 let a_s_sheet = ['front', 'back'];
 let a_s_name__picture = ['n_mm__x', 'n_mm__y', 'n_mm__size_x', 'n_deg', 'n_deg__skew'];
+// a text's fields: its words and colour as they are, its numbers in hundredths
+let a_s_name__text = ['s_text', 's_colour', 'n_mm__x', 'n_mm__y', 'n_mm__size', 'n_deg'];
+// a text is taken hold of by a box this far around its words
+let n_mm__text_around = 0.5;
 // a picture's handles: where on its frame, -1, 0 or 1 along x and y
 let a_a_n__sign = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, 0], [0, -1], [1, 0], [0, 1]];
 let n_px__handle = 6;
@@ -60,7 +65,11 @@ let f_o_setting__kept = function(o_kept){
         if(o_picture__alone && !(s_name in o_kept)){ o[s_name] = [{ ...structuredClone(o_picture__alone), s_file: s_sheet }]; }
         // a place kept before pictures could be stretched and skewed says neither: it is neither
         o[s_name] = (Array.isArray(o[s_name]) ? o[s_name] : []).map(function(o_picture){ return { ...f_o_picture(0, 0), ...o_picture }; });
+        s_name = `a_o_text__${s_sheet}`;
+        o[s_name] = (Array.isArray(o[s_name]) ? o[s_name] : []).map(function(o_text){ return { ...f_o_text(), ...o_text }; });
     }
+    // kept while the logo was the VeryOS logo, on or off: where it was on, it is that logo
+    if(o_kept?.b_logo === true && !('s_logo' in o_kept)){ o.s_logo = 'veryos'; }
     return o;
 };
 // The settings as the page last left them; they stay in this browser.
@@ -70,12 +79,12 @@ try{
 } catch(o_error){
     console.warn(o_error);
 }
-// The step whose settings the panel shows: 'paper', 'pattern', 'picture', 'cut' or
-// 'output'. It is also what the pointer moves on the sheet: in 'pattern' what the kind's
-// part of the page lets it, a calendar's windows; the sheet's picture in 'picture';
-// nothing in the others.
+// The step whose settings the panel shows: 'paper', 'pattern', 'picture', 'text', 'cut'
+// or 'output'. It is also what the pointer moves on the sheet: in 'pattern' what the
+// kind's part of the page lets it, a calendar's windows; the sheet's pictures in
+// 'picture', its texts in 'text'; nothing in the others.
 let s_step = 'paper';
-// the sheet shown, 'front' or 'back': the step 'picture' is about its pictures
+// the sheet shown, 'front' or 'back': the steps 'picture' and 'text' are about its pictures and texts
 let s_sheet__shown = 'front';
 // the saved project that is open, by its name, null for none
 let s_name__project = null;
@@ -103,9 +112,12 @@ let o_s_url = {};
 let n_idx__picture = null;
 // whether the chosen picture's handles cut it off instead of sizing and stretching it
 let b_crop = false;
+// the text chosen on the sheet shown, the one the pointer and the fields change: its
+// place in the sheet's list, null for none
+let n_idx__text = null;
 // whether a picture file of the open project did not get to the server
 let b_file__unsaved = false;
-// what is being dragged: a sheet's picture as it was when taken, or what the kind's part of the page gave for a press in its step
+// what is being dragged: a sheet's picture or text as it was when taken, or what the kind's part of the page gave for a press in its step
 let o_drag = null;
 // a picture being matched to the cut pattern by four points: its sheet, the points
 // clicked so far, a_a_n__px on the picture in its file's pixels and a_a_n__mm their
@@ -135,7 +147,7 @@ let f_v__stored = function(s_do, ...a_v){
     });
 };
 
-// The form's fields are the settings but for those that have none: the kind, the pictures, a calendar's seed.
+// The form's fields are the settings but for those that have none: the kind, the pictures, the texts, a calendar's seed.
 let f_a_el__field = function(s_name){
     let v = el_panel.elements[s_name];
     return v instanceof RadioNodeList ? [...v] : v ? [v] : [];
@@ -169,6 +181,9 @@ let f_s = function(n){ return String(+n.toFixed(2)); };
 let f_a_o_picture = function(s_sheet = s_sheet__shown){ return o_setting[`a_o_picture__${s_sheet}`]; };
 let f_o_picture__chosen = function(){ return n_idx__picture === null ? null : f_a_o_picture()[n_idx__picture] ?? null; };
 let f_set_chosen = function(o_picture){ f_a_o_picture()[n_idx__picture] = o_picture; };
+// The same of a sheet's texts.
+let f_a_o_text = function(s_sheet = s_sheet__shown){ return o_setting[`a_o_text__${s_sheet}`]; };
+let f_o_text__chosen = function(){ return n_idx__text === null ? null : f_a_o_text()[n_idx__text] ?? null; };
 // A picture's place in hundredths of a mm, of a degree and of a %: enough, and short in the fields.
 let f_o_picture__rounded = function(o_picture){
     let o = { ...o_picture, n_ratio__stretch: Math.round(o_picture.n_ratio__stretch * 1e4) / 1e4 };
@@ -220,7 +235,8 @@ let f_place_kind = function(){
     let o_kind = f_o_kind__shown();
     let o_part = f_o_part();
     let a_o_sheet = o_kind.a_o_sheet;
-    for(let el of document.querySelectorAll('[data-slot]')){ el.innerHTML = o_part.o_s_html[el.dataset.slot]; }
+    // a kind that writes no words itself has nothing for the step 'text'
+    for(let el of document.querySelectorAll('[data-slot]')){ el.innerHTML = o_part.o_s_html[el.dataset.slot] ?? ''; }
     document.getElementById('el_kind').textContent = o_kind.s_name;
     document.getElementById('el_step_name').textContent = o_part.s_step;
     document.getElementById('el_step_next').textContent = `Next: ${o_part.s_step} →`;
@@ -236,8 +252,8 @@ let f_place_kind = function(){
         el_sheet.hidden = !f_a_s_sheet().includes(s_sheet);
         // a sheet this pattern has not keeps nothing of the pattern before
         if(el_sheet.hidden){
-            el_sheet.classList.remove('has_picture');
-            for(let el of el_sheet.querySelectorAll('.picture, .line, .screen')){ f_set_html(el, ''); }
+            el_sheet.classList.remove('has_picture', 'has_print');
+            for(let el of el_sheet.querySelectorAll('.picture, .text, .line, .screen')){ f_set_html(el, ''); }
         }
     }
     let f_s_name = function(o_sheet, s_type){ return `${o_sheet.s_name}${o_sheet.s_name && ' '}${s_type}`; };
@@ -257,9 +273,11 @@ let f_place_kind = function(){
 
 // What only the screen shows of a sheet, as SVG: the printer's margin, what the kind's
 // part of the page shows of the pattern, and what the pointer takes hold of of a
-// picture. a_n__view: what of the sheet and around it a picture's handles are kept in,
-// in the sheet's mm: left, top, right, bottom.
-let f_s_screen = function(s_sheet, n_mm__per_px, a_n__view){
+// picture or of the texts. a_n__view: what of the sheet and around it a picture's
+// handles are kept in, in the sheet's mm: left, top, right, bottom. a_o_box: in the step
+// 'text' the boxes around the sheet's texts as the browser has drawn them, each in its
+// text's own frame, around its middle and turned with it.
+let f_s_screen = function(s_sheet, n_mm__per_px, a_n__view, a_o_box){
     let n_margin = o_setting.n_mm__printer_margin;
     let a_s = [];
     if(n_margin > 0 && 2 * n_margin < Math.min(o_setting.n_mm__sheet_x, o_setting.n_mm__sheet_y)){
@@ -298,6 +316,15 @@ let f_s_screen = function(s_sheet, n_mm__per_px, a_n__view){
             return `<circle class="handle${a_n__sign.includes(0) ? ' side' : ''}" data-sign="${a_n__sign.join(',')}" cx="${n_x}" cy="${n_y}" r="${n_px__handle * n_mm__per_px}"><title>${b_crop ? 'Drag to crop' : a_n__sign.includes(0) ? 'Drag to stretch, with Ctrl to skew' : 'Drag to size, with Shift out of its shape'}</title></circle>`;
         }));
         a_s.push(`<circle class="handle turn" cx="${a_n__turn[0]}" cy="${a_n__turn[1]}" r="${n_px__handle * n_mm__per_px}"><title>Drag to turn, with Shift in steps of 15°</title></circle></g>`);
+    } else if(s_step === 'text' && s_sheet === s_sheet__shown){
+        a_s.push(`<g transform="translate(${f_a_n__pattern(o_setting).join(' ')})">`);
+        a_s.push(...f_a_o_text().map(function(o_text, n_idx){
+            // words that leave no box, none or blanks, are taken hold of by a square of their height
+            let o_box = a_o_box[n_idx]?.width && a_o_box[n_idx].height ? a_o_box[n_idx] : { x: -o_text.n_mm__size / 2, y: -o_text.n_mm__size / 2, width: o_text.n_mm__size, height: o_text.n_mm__size };
+            return `<rect class="hit${n_idx === n_idx__text ? ' selected' : ''}" data-text="${n_idx}" transform="translate(${o_text.n_mm__x} ${o_text.n_mm__y}) rotate(${o_text.n_deg})"`
+                + ` x="${o_box.x - n_mm__text_around}" y="${o_box.y - n_mm__text_around}" width="${o_box.width + 2 * n_mm__text_around}" height="${o_box.height + 2 * n_mm__text_around}"/>`;
+        }));
+        a_s.push('</g>');
     }
     return a_s.join('');
 };
@@ -312,11 +339,11 @@ let f_update = function(){
     document.body.dataset.step = s_step;
     for(let el of el_panel.querySelectorAll('.step')){ el.hidden = el.dataset.step !== s_step; }
     if(!a_s_sheet__kind.includes(s_sheet__shown)){ s_sheet__shown = a_s_sheet__kind[0]; }
-    for(let el of document.querySelectorAll('[name=s_sheet__shown], [name=s_sheet__picture]')){
+    for(let el of document.querySelectorAll('[name=s_sheet__shown], [name=s_sheet__picture], [name=s_sheet__text]')){
         el.checked = el.value === s_sheet__shown;
         // while a picture is matched, its sheet stays
         el.disabled = Boolean(o_match);
-        el.parentElement.classList.toggle('has', el.name === 's_sheet__picture' && f_a_o_picture(el.value).length > 0);
+        el.parentElement.classList.toggle('has', (el.name === 's_sheet__picture' && f_a_o_picture(el.value).length > 0) || (el.name === 's_sheet__text' && f_a_o_text(el.value).length > 0));
     }
     for(let s_sheet of a_s_sheet){ document.getElementById(`el_sheet__${s_sheet}`).classList.toggle('shown', s_sheet === s_sheet__shown); }
     document.getElementById('el_shown_note').textContent = s_sheet__shown === 'back' ? 'as seen from the front' : '';
@@ -349,6 +376,7 @@ let f_update = function(){
     // a sheet's only picture is the chosen one; of several the one clicked
     if(f_a_o_picture().length === 1){ n_idx__picture = 0; }
     if(!f_o_picture__chosen()){ n_idx__picture = null; }
+    if(!f_o_text__chosen()){ n_idx__text = null; }
     if(o_undo && !f_a_o_picture(o_undo.s_sheet).some(function(o_picture){ return o_picture.s_file === o_undo.s_file; })){ o_undo = null; }
 
     o_part.f_update();
@@ -367,6 +395,10 @@ let f_update = function(){
         el_sheet.classList.toggle('matching', o_match?.s_sheet === s_sheet);
         // while a picture is matched, it is the only one of its sheet to be seen
         f_set_html(el_svg.querySelector('.picture'), f_s_picture__sheet(o_setting, s_sheet, o_s_url, o_match?.s_sheet === s_sheet ? n_idx__picture : null));
+        let s_text = f_s_text__sheet(o_setting, s_sheet);
+        f_set_html(el_svg.querySelector('.text'), s_text);
+        // a print of 'The pictures' leaves the cut lines off a sheet that has something else to show
+        el_sheet.classList.toggle('has_print', f_a_o_picture(s_sheet).length > 0 || Boolean(s_text));
         f_set_html(el_svg.querySelector('.line'), f_s_line__sheet(o_setting, s_sheet));
         // the handles keep their size on the screen whatever the sheet's, and stay whole in
         // what of the sheet and the pixels around it the view shows
@@ -381,7 +413,9 @@ let f_update = function(){
             Math.min(o_rect.width + n_px__around, o_rect__view.left + el_scroll.clientWidth - n_px__in - o_rect.left),
             Math.min(o_rect.height + n_px__around, o_rect__view.top + el_scroll.clientHeight - n_px__in - o_rect.top)
         ].map(function(n){ return n * n_mm__per_px; });
-        f_set_html(el_svg.querySelector('.screen'), f_s_screen(s_sheet, n_mm__per_px, a_n__view));
+        // in the step 'text' the boxes around the shown sheet's texts, as the browser has drawn them
+        let a_o_box = s_step === 'text' && s_sheet === s_sheet__shown && !f_b_home() ? [...el_svg.querySelectorAll('.text [data-text]')].map(function(el){ return el.getBBox(); }) : [];
+        f_set_html(el_svg.querySelector('.screen'), f_s_screen(s_sheet, n_mm__per_px, a_n__view, a_o_box));
     }
 
     // where the pattern lies, in the numbers a cutter's software asks for
@@ -461,6 +495,21 @@ let f_update = function(){
     }
     document.getElementById('el_picture_hint').textContent = [s_note__file, s_note__picture].filter(Boolean).join(' ');
 
+    let a_o_text = f_a_o_text();
+    let o_text = f_o_text__chosen();
+    document.getElementById('el_text_title').textContent = `Texts${f_s_sheet(s_sheet__shown, ' of the ', ' sheet')}`;
+    document.getElementById('el_text').hidden = !o_text;
+    document.getElementById('el_text_add').classList.toggle('main', !a_o_text.length);
+    document.getElementById('el_text_remove').disabled = !o_text;
+    document.getElementById('el_text_hint').textContent = a_o_text.length === 0 ? 'None yet.'
+        : `${a_o_text.length} ${a_o_text.length === 1 ? 'text' : 'texts'}${o_text ? `; the chosen one${o_text.s_text.trim() ? '' : ' has no words: a square on the sheet stands for it'}:` : '. Click one on the sheet to change it.'}`;
+    if(o_text){
+        for(let s_name of a_s_name__text){
+            let el = el_panel.elements[`text__${s_name}`];
+            if(el !== document.activeElement){ el.value = typeof o_text[s_name] === 'number' ? f_s(o_text[s_name]) : o_text[s_name]; }
+        }
+    }
+
     // print: a page is the sheet of paper, nothing around it; the shift's y points up, a page's down
     document.getElementById('el_style__page').textContent = `@page{ size: ${o_setting.n_mm__sheet_x}mm ${o_setting.n_mm__sheet_y}mm; margin: 0; }`
         + `@media print{ .sheet, .sheet > svg{ width: ${o_setting.n_mm__sheet_x}mm; height: ${o_setting.n_mm__sheet_y}mm; }`
@@ -479,9 +528,10 @@ let f_update = function(){
 
 el_panel.addEventListener('input', function(o_event){
     let el = o_event.target;
-    let v = el.tagName === 'SELECT' ? el.value : el.valueAsNumber;
+    let v = el.tagName === 'SELECT' || el.type === 'text' || el.type === 'color' ? el.value : el.valueAsNumber;
     if(el.checkValidity() && v === v){
         f_o_part().f_input(el, v);
+        if(el.name.startsWith('text__') && f_o_text__chosen()){ f_a_o_text()[n_idx__text] = { ...f_o_text__chosen(), [el.name.slice(6)]: v }; }
         let o_picture = f_o_picture__chosen();
         if(!o_picture){
             // the fields of a picture are there with one chosen only
@@ -584,6 +634,20 @@ document.getElementById('el_picture_remove').addEventListener('click', async fun
     s_note__file = '';
     f_update();
     await f_drop_files();
+});
+// A new text: in the pattern's middle, chosen, its words marked to be typed over.
+document.getElementById('el_text_add').addEventListener('click', function(){
+    let [n_x, n_y] = f_a_n__size__pattern(o_setting);
+    n_idx__text = f_a_o_text().push({ ...f_o_text(), n_mm__x: n_x / 2, n_mm__y: n_y / 2 }) - 1;
+    f_update();
+    el_panel.elements.text__s_text.focus();
+    el_panel.elements.text__s_text.select();
+});
+document.getElementById('el_text_remove').addEventListener('click', function(){
+    if(!f_o_text__chosen()){ return; }
+    f_a_o_text().splice(n_idx__text, 1);
+    n_idx__text = null;
+    f_update();
 });
 let f_n_deg = function(n_deg){ return ((n_deg + 180) % 360 + 360) % 360 - 180; };
 let o_f_o_picture = {
@@ -802,6 +866,7 @@ let f_show_design = async function(o_design, s_name){
     // fields of the old
     o_setting = o_design.o_setting;
     n_idx__picture = null;
+    n_idx__text = null;
     o_undo = null;
     s_note__file = '';
     b_file__unsaved = false;
@@ -935,12 +1000,13 @@ for(let el of document.querySelectorAll('button[data-step]')){
         el_panel.scrollTop = 0;
     });
 }
-// The sheet shown, over the sheet and in the step 'picture'. On input: before the form
-// hears of it and sets the fields as the page has them.
-for(let el of document.querySelectorAll('[name=s_sheet__shown], [name=s_sheet__picture]')){
+// The sheet shown, over the sheet and in the steps 'picture' and 'text'. On input:
+// before the form hears of it and sets the fields as the page has them.
+for(let el of document.querySelectorAll('[name=s_sheet__shown], [name=s_sheet__picture], [name=s_sheet__text]')){
     el.addEventListener('input', function(){
         s_sheet__shown = el.value;
         n_idx__picture = null;
+        n_idx__text = null;
         s_note__file = '';
         f_update();
     });
@@ -983,7 +1049,9 @@ let f_a_n__mm = function(o_event, s_sheet){
 // chooses a window and lets a drag move it.
 // Step 'picture': a press on a picture chooses it, the topmost under the pointer, and a
 // drag moves it; a drag of one of the chosen picture's handles sizes, stretches, skews,
-// turns or crops it, see the pointer's move. In the other steps the pointer moves nothing.
+// turns or crops it, see the pointer's move.
+// Step 'text': a press on a text chooses it, and a drag moves it; beside all texts: none
+// chosen. In the other steps the pointer moves nothing.
 el_stage.addEventListener('pointerdown', function(o_event){
     let el_sheet = o_event.target.closest('.sheet');
     if(!el_sheet){ return; }
@@ -1013,6 +1081,15 @@ el_stage.addEventListener('pointerdown', function(o_event){
             // a handle is rarely taken by its middle: what the pointer is off, it stays off
             let a_n__handle = a_n__sign ? f_a_n__handle(o_picture, a_n__sign) : a_n;
             o_drag = { s_sheet, n_idx: n_idx__picture, o_picture, a_n__sign, b_turn: Boolean(el_handle) && !a_n__sign, a_n__pointer: a_n, a_n__off: [a_n[0] - a_n__handle[0], a_n[1] - a_n__handle[1]] };
+            o_event.preventDefault();
+        }
+    } else if(s_step === 'text'){
+        let el_hit = o_event.target.closest('[data-text]');
+        n_idx__text = el_hit ? Number(el_hit.dataset.text) : null;
+        // a field left with the press shows the text chosen now, not the one it was typed for
+        if(document.activeElement?.name?.startsWith('text__')){ document.activeElement.blur(); }
+        if(f_o_text__chosen()){
+            o_drag = { s_sheet, n_idx: n_idx__text, o_text: f_o_text__chosen(), a_n__pointer: a_n };
             o_event.preventDefault();
         }
     } else if(s_step === 'pattern'){
@@ -1061,6 +1138,15 @@ window.addEventListener('pointermove', function(o_event){
             o_picture = f_o_picture__resized(o_drag.o_picture, o_drag.a_n__sign, a_n__on);
         }
         f_a_o_picture(o_drag.s_sheet)[o_drag.n_idx] = f_o_picture__rounded(o_picture);
+        f_update();
+        return;
+    }
+    if(o_drag.o_text){
+        // in hundredths of a mm, as its fields show it
+        let [n_mm__x, n_mm__y] = [0, 1].map(function(n_idx){
+            return Math.round((o_drag.o_text[['n_mm__x', 'n_mm__y'][n_idx]] + a_n[n_idx] - o_drag.a_n__pointer[n_idx]) * 100) / 100;
+        });
+        f_a_o_text(o_drag.s_sheet)[o_drag.n_idx] = { ...o_drag.o_text, n_mm__x, n_mm__y };
         f_update();
         return;
     }

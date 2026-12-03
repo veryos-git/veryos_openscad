@@ -1,7 +1,7 @@
 // Copyright (C) [Jonas Immanuel Frey] - Licensed under GPL
 // The lines a knife follows, for every kind of pattern: paths of straight lines and
-// arcs, their lengths, parts and boxes, a path as the d of an SVG path, and the VeryOS
-// logo's outlines as dots.
+// arcs, their lengths, parts and boxes, a path as the d of an SVG path, and the logos'
+// outlines as dots.
 
 // A path is a list of segments, each starting where the one before ends: a line
 // { a_n_p, a_n_q } or an arc { a_n_c, n_r, n_rad__from, n_rad__to } around a_n_c. Angles
@@ -109,10 +109,16 @@ let f_a_n__box = function(a_a_o_seg){
         .concat([0, 1].map(function(n_axis){ return Math.max(...a_a_n.map(function(a_n){ return a_n[n_axis]; })); }));
 };
 
-// veryos_logo.svg, 43.9095293518 x 31.2528266758. A cutter would cut a filled logo out
-// with its islands: in a pattern it is dots along its outlines, so that nothing falls out.
-let s_d__logo = 'M 7.7528133542 9.1080260785 L 4.6193976626 1.5432914191 L 0 3.4567085809 L 11.5135290962 31.2528266758 L 32.3960002556 31.2528266758 L 43.9095293518 3.4567085809 L 39.2901316892 1.5432914191 L 36.1567159975 9.1080260785 A 15.6264133379 15.6264133379 0 0 0 7.7528133542 9.1080260785 Z M 30.9694268093 21.2528266758 A 10.6264133379 10.6264133379 0 0 0 21.9547646759 5 A 4.0632066689 4.0632066689 0 0 0 21.9547646759 13.1264133379 A 9.0632066689 9.0632066689 0 0 1 30.9694268093 21.2528266758 Z M 12.9401025425 10 A 9.0632066689 9.0632066689 0 0 0 21.9547646759 18.1264133379 A 4.0632066689 4.0632066689 0 0 1 21.9547646759 26.2528266758 A 10.6264133379 10.6264133379 0 0 1 12.9401025425 10 Z';
-let n_ratio__logo = 31.2528266758 / 43.9095293518;
+// The logos a pattern can carry, by the names the settings have for them: each the path
+// of its one-colour drawing in logo/, as it stands there: veryos_logo.svg,
+// tracetrove-logo-solid-black.svg (TraceTrove's logo V3) and
+// polyprints-logo-solid-black.svg. A cutter would cut a filled logo out with its
+// islands: in a pattern it is dots along its outlines, so that nothing falls out.
+let o_o_logo = {
+    veryos: { s_name: 'VeryOS', s_d: 'M 7.7528133542 9.1080260785 L 4.6193976626 1.5432914191 L 0 3.4567085809 L 11.5135290962 31.2528266758 L 32.3960002556 31.2528266758 L 43.9095293518 3.4567085809 L 39.2901316892 1.5432914191 L 36.1567159975 9.1080260785 A 15.6264133379 15.6264133379 0 0 0 7.7528133542 9.1080260785 Z M 30.9694268093 21.2528266758 A 10.6264133379 10.6264133379 0 0 0 21.9547646759 5 A 4.0632066689 4.0632066689 0 0 0 21.9547646759 13.1264133379 A 9.0632066689 9.0632066689 0 0 1 30.9694268093 21.2528266758 Z M 12.9401025425 10 A 9.0632066689 9.0632066689 0 0 0 21.9547646759 18.1264133379 A 4.0632066689 4.0632066689 0 0 1 21.9547646759 26.2528266758 A 10.6264133379 10.6264133379 0 0 1 12.9401025425 10 Z' },
+    tracetrove: { s_name: 'TraceTrove', s_d: 'M0 -1587.71L164.34 -1492.07A1750.43 1750.43 0 0 1 92.11 1534.53L0 1587.71L-92.11 1534.53A1750.43 1750.43 0 0 1 -164.34 -1492.07L0 -1587.71ZM0 1000A1250.1 1250.1 0 0 0 250 -750A1250.12 1250.12 0 0 1 0 0A1250.12 1250.12 0 0 1 -250 -750A1250.1 1250.1 0 0 0 0 1000Z' },
+    polyprints: { s_name: 'PolyPrints', s_d: 'M466.82 3668.47 L1066.82 3668.47 L1066.82 2634.77 L2889.89 178.81 L2889.89 -178.81 L1007.71 -2714.4 L466.82 -2535.59 L466.82 -300 L-466.82 -300 L-466.82 -3668.47 L-1066.82 -3668.47 L-1066.82 -2634.77 L-2889.89 -178.81 L-2889.89 178.81 L-1007.71 2714.4 L-466.82 2535.59 L-466.82 300 L466.82 300ZM-2275.39 0 L-1066.82 -1628.12 L-1066.82 1628.12ZM1066.82 -1628.12 L2275.39 0 L1066.82 1628.12Z' }
+};
 let n_mm__logo_dash = 1;
 let n_mm__logo_gap = 0.6;
 
@@ -130,38 +136,53 @@ let f_o_arc__between = function(a_n_p, a_n_q, n_r, b_large, b_sweep){
     if(!b_sweep && n_rad__to > n_rad__from){ n_rad__to -= 2 * Math.PI; }
     return f_o_arc(a_n_c, n_r, n_rad__from, n_rad__to);
 };
-// The logo's three outlines as closed paths, in the logo's own size.
-let f_a_a_o_seg__logo = function(){
-    return s_d__logo.split('M').slice(1).map(function(s_d){
-        let a_s = s_d.trim().split(/\s+/);
-        let f_a_n = function(n_idx){ return [Number(a_s[n_idx]), Number(a_s[n_idx + 1])]; };
-        let a_n__start = f_a_n(0);
-        let a_n_p = a_n__start;
-        let a_o_seg = [];
-        for(let n_idx = 2; n_idx < a_s.length;){
-            if(a_s[n_idx] === 'L'){
-                a_o_seg.push(f_o_line(a_n_p, f_a_n(n_idx + 1)));
-                n_idx += 3;
-            } else if(a_s[n_idx] === 'A'){
-                a_o_seg.push(f_o_arc__between(a_n_p, f_a_n(n_idx + 6), Number(a_s[n_idx + 1]), a_s[n_idx + 4] === '1', a_s[n_idx + 5] === '1'));
-                n_idx += 8;
-            } else {
-                a_o_seg.push(f_o_line(a_n_p, a_n__start));
-                n_idx += 1;
-            }
-            a_n_p = f_a_n__end(a_o_seg);
+// A logo's outlines as closed paths, in its drawing's own size, the box around them
+// with its top left corner at 0, 0; and that box's width and height. Read from the
+// drawing's path once: its M, L, A and Z, each written out.
+for(let o_logo of Object.values(o_o_logo)){
+    let a_s = o_logo.s_d.match(/[MLAZ]|-?[\d.]+/g);
+    let a_a_o_seg = [];
+    let a_n__start;
+    let a_n_p;
+    for(let n_idx = 0; n_idx < a_s.length;){
+        let n_number = { M: 2, L: 2, A: 7, Z: 0 }[a_s[n_idx]];
+        // where the piece ends: its last two numbers, a Z's where its outline started
+        let a_n_q = n_number ? [Number(a_s[n_idx + n_number - 1]), Number(a_s[n_idx + n_number])] : a_n__start;
+        if(a_s[n_idx] === 'M'){
+            a_n__start = a_n_q;
+            a_a_o_seg.push([]);
+        } else if(a_s[n_idx] === 'A'){
+            a_a_o_seg.at(-1).push(f_o_arc__between(a_n_p, a_n_q, Number(a_s[n_idx + 1]), a_s[n_idx + 4] === '1', a_s[n_idx + 5] === '1'));
+        } else {
+            a_a_o_seg.at(-1).push(f_o_line(a_n_p, a_n_q));
         }
-        return f_a_o_seg__real(a_o_seg);
+        a_n_p = a_n_q;
+        n_idx += n_number + 1;
+    }
+    // a Z where an outline has come back to its start already is a piece of no length
+    a_a_o_seg = a_a_o_seg.map(f_a_o_seg__real);
+    let [n_left, n_top, n_right, n_bottom] = f_a_n__box(a_a_o_seg);
+    o_logo.a_a_o_seg = a_a_o_seg.map(function(a_o_seg){
+        return a_o_seg.map(function(o_seg){ return f_o_seg__moved(o_seg, 0, [-n_left, -n_top]); });
     });
+    o_logo.a_n__size = [n_right - n_left, n_bottom - n_top];
+}
+// The logos' names as the page shows them, by the names the settings have for them.
+let o_s_name__logo = Object.fromEntries(Object.entries(o_o_logo).map(function([s_logo, o_logo]){ return [s_logo, o_logo.s_name]; }));
+let f_a_a_o_seg__logo = function(s_logo){ return o_o_logo[s_logo].a_a_o_seg; };
+// A logo's width and height where its longer side is n_mm long.
+let f_a_n__logo_size = function(s_logo, n_mm){
+    let a_n = o_o_logo[s_logo].a_n__size;
+    return a_n.map(function(n){ return n * n_mm / Math.max(...a_n); });
 };
-// The logo's outlines as dots, n_mm__x wide, its top left corner at a_n. b_mirror: left
+// A logo's outlines as dots, n_mm__x wide, its top left corner at a_n. b_mirror: left
 // for right, to be read from behind.
-let f_a_a_o_seg__logo_dot = function(a_n, n_mm__x, b_mirror){
-    let n_scale = n_mm__x / 43.9095293518;
+let f_a_a_o_seg__logo_dot = function(s_logo, a_n, n_mm__x, b_mirror){
+    let n_scale = n_mm__x / o_o_logo[s_logo].a_n__size[0];
     let f_a_n = function(a_n__own){
         return [a_n[0] + (b_mirror ? n_mm__x - a_n__own[0] * n_scale : a_n__own[0] * n_scale), a_n[1] + a_n__own[1] * n_scale];
     };
-    return f_a_a_o_seg__logo().flatMap(function(a_o_seg){
+    return f_a_a_o_seg__logo(s_logo).flatMap(function(a_o_seg){
         let a_o_seg__placed = a_o_seg.map(function(o_seg){
             if(!('n_r' in o_seg)){ return f_o_line(f_a_n(o_seg.a_n_p), f_a_n(o_seg.a_n_q)); }
             if(b_mirror){ return f_o_arc(f_a_n(o_seg.a_n_c), o_seg.n_r * n_scale, Math.PI - o_seg.n_rad__from, Math.PI - o_seg.n_rad__to); }
@@ -178,5 +199,5 @@ let f_a_a_o_seg__logo_dot = function(a_n, n_mm__x, b_mirror){
 
 export {
     f_o_line, f_o_arc, f_n_len, f_n_len__path, f_a_n__at, f_a_n__start, f_a_n__end, f_b_corner, f_a_o_seg__part, f_a_o_seg__real, f_o_seg__moved,
-    f_s_n, f_s_d, f_a_n__box, n_ratio__logo, f_a_a_o_seg__logo, f_a_a_o_seg__logo_dot
+    f_s_n, f_s_d, f_a_n__box, o_s_name__logo, f_a_a_o_seg__logo, f_a_n__logo_size, f_a_a_o_seg__logo_dot
 };

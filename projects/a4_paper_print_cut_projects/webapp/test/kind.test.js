@@ -33,9 +33,11 @@ for(let o_kind of a_o_kind){
     Deno.test(`${o_kind.s_kind}: its settings are the sheet's and its own, none under a name of the sheet's, and fresh for every project`, function(){
         for(let s_name of Object.keys(o_kind.o_setting__default)){ assert(!(s_name in o_setting__default__sheet), `${s_name} is the sheet's`); }
         assert(String(Object.keys(o_setting).sort()) === String([...Object.keys(o_setting__default__sheet), ...Object.keys(o_kind.o_setting__default)].sort()), 'the settings');
-        o_setting.a_o_picture__front.push(1);
-        assert(f_o_setting__default(o_kind.s_kind).a_o_picture__front.length === 0 && o_setting__default__sheet.a_o_picture__front.length === 0, 'a list shared between projects');
-        o_setting.a_o_picture__front.pop();
+        for(let s_name of ['a_o_picture__front', 'a_o_text__front']){
+            o_setting[s_name].push(1);
+            assert(f_o_setting__default(o_kind.s_kind)[s_name].length === 0 && o_setting__default__sheet[s_name].length === 0, 'a list shared between projects');
+            o_setting[s_name].pop();
+        }
     });
 
     Deno.test(`${o_kind.s_kind}: names for the page and the files, sheets with the front first, a box, nothing wrong at the first start`, function(){
@@ -97,10 +99,13 @@ for(let o_kind of a_o_kind){
         assert(a_a_n.length > 5 + 10 && a_a_n.every(function(a_n){ return a_n[0] >= -1e-9 && a_n[0] <= n_x + 1e-9 && a_n[1] >= -1e-9 && a_n[1] <= n_y + 1e-9; }), `${a_a_n.length} places`);
     });
 
-    Deno.test(`${o_kind.s_kind}: a page of the print names its sheet beside the ruler line if the pattern has two`, function(){
+    Deno.test(`${o_kind.s_kind}: a page of the print names its sheet beside the ruler line if the pattern has two, and shows the cut lines of a sheet with nothing else to print`, function(){
         let s_svg = f_s_svg__page(o_setting, 'front', {}, 4);
         assert(s_svg.includes(a_s_sheet.length > 1 ? ' mm, front</text>' : ' mm</text>'), s_svg.match(/<text[^>]*>[^<]*<\/text>/)?.[0]);
-        assert(s_svg.includes('<g class="cut"') && !/NaN|undefined/.test(s_svg), 'the cut lines of a sheet without a picture');
+        // a kind that writes words on its sheet itself prints those, as it prints pictures: without the cut lines
+        let b_text = (o_kind.f_a_o_text?.(o_setting, 'front') ?? []).length > 0;
+        assert(b_text === (o_kind.s_kind === 'flextangle') && s_svg.includes('<g class="cut"') === !b_text && s_svg.includes('>glue</text>') === b_text && !/NaN|undefined/.test(s_svg), 'the cut lines of a sheet without a picture or a text');
+        assert(f_s_svg__page({ ...o_setting, s_print: 'cut' }, 'front', {}, 4).includes('<g class="cut"') && !f_s_svg__page({ ...o_setting, s_print: 'cut' }, 'front', {}, 4).includes('>glue</text>'), 'cut lines only');
     });
 }
 

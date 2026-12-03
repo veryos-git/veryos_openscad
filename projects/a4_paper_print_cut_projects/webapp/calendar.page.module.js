@@ -4,8 +4,9 @@
 //   s_step           what step 2 is called, the step of the kind's own settings
 //   s_lead__picture  what step 3 says about the kind's pictures
 //   o_s_html         its fields, put into the panel's places of these names: size, the
-//                    pattern's size in step 1; pattern, step 2; cut, in step 4; and
-//                    legend, its lines among the line colours
+//                    pattern's size in step 1; pattern, step 2; text, in step 4, for a
+//                    kind that writes words itself; cut, in step 5; and legend, its
+//                    lines among the line colours
 //   f_start          its fields are in place anew, for a design that came on screen
 //   f_limit          sets the limits of its fields that follow from other fields
 //   f_s_bad          what is wrong with its fields that no field says itself, in words; '' if nothing
@@ -20,6 +21,7 @@
 
 import { f_a_o_window, f_o_door } from './calendar.module.js';
 import { f_s_d } from './path.module.js';
+import { s_html__logo_option } from './dom.module.js';
 
 let a_s_name__own = ['n_mm__x', 'n_mm__y', 'n_mm__size_x', 'n_mm__size_y', 's_shape', 's_door'];
 let o_page = null;
@@ -108,7 +110,7 @@ let o_s_html = {
             <h2>Back sheet</h2>
             <label class="row"><span title="Short cuts in the back sheet that show where the windows open, for pictures drawn by hand. Off: the back's file cuts the calendar's edge and not the windows. Leave them out where the back's picture is printed: they would cut into it">Marks on the back</span><input type="checkbox" class="switch" name="b_mark"></label>
             <label class="row"><span title="How far a mark runs from a window's corner along both edges, and the length of the dashes along a curve">Mark's length</span><span class="field"><input type="number" name="n_mm__mark" min="0.5" max="20" step="0.5" required><i>mm</i></span></label>
-            <label class="row"><span title="Bottom right as seen from the front: dotted and mirrored, to be read from behind">VeryOS logo on the back</span><input type="checkbox" class="switch" name="b_logo"></label>
+            <label class="row"><span title="Cut in dots into the back sheet, bottom right as seen from the front: mirrored, to be read from behind">Logo on the back</span><select name="s_logo">${s_html__logo_option}</select></label>
         </div>
         <div class="group">
             <h2>Both sheets</h2>

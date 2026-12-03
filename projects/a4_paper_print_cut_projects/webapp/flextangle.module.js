@@ -12,8 +12,11 @@
 // The outline is one solid line. The folds are dashes, each a line of its own, so that a
 // cutter cuts them as they are drawn; every fold starts and ends with a gap, so no dash
 // touches the outline or another fold.
+//
+// The tabs can say 'glue': printed words, see text.module.js, on the faces that take
+// the glue and are hidden once it holds.
 
-import { f_o_line, f_a_o_seg__real, n_ratio__logo, f_a_a_o_seg__logo_dot } from './path.module.js';
+import { f_o_line, f_a_o_seg__real, f_a_n__logo_size, f_a_a_o_seg__logo_dot } from './path.module.js';
 
 // What a flextangle has of its own, beside what every project has, see sheet.module.js.
 let o_setting__default = {
@@ -24,14 +27,24 @@ let o_setting__default = {
     n_mm__tab: 8,
     n_mm__dash: 2,
     n_mm__gap: 1.5,
-    b_logo: true
+    // the logo cut in dots into the first glue tab: 'none', or one of path.module.js's
+    s_logo: 'none',
+    // 'glue' printed on every glue tab and end tab
+    b_glue: true
 };
 let n_column = 6;
-// A glue tab that leaves the logo less than this in width goes without it.
+// A glue tab that leaves the logo's longer side less than this goes without it.
 let n_mm__logo_min = 8;
+// 'glue' on a tab: letters this high, smaller where the tab leaves less, and none where
+// it leaves less than n_mm__glue_min; this far from the tab's edges. The word is taken
+// to be n_ratio__glue_x letter heights long, which leaves room: fonts differ.
+let n_mm__glue = 4;
+let n_mm__glue_min = 1.5;
+let n_mm__glue_margin = 1;
+let n_ratio__glue_x = 2.2;
 
 // The net in mm, x to the right, y down, the top left corner at 0, 0: the outline, the
-// folds as lines from corner to corner, and the logo's place.
+// folds as lines from corner to corner, and the logo's place, null without a logo.
 let f_o_net = function(o_setting){
     let n_a = o_setting.n_mm__base;
     let n_h = n_a * o_setting.n_ratio__height;
@@ -69,9 +82,15 @@ let f_o_net = function(o_setting){
     // The logo on the first glue tab, hidden once glued: the tab is the right triangle
     // 0, 0 / h, 0 / h, a/2; the logo sits in its square corner, a margin away from the
     // top, from the fold at x = h and from the slanted fold, as wide as that leaves.
-    let n_m = n_a / 20;
-    let n_w = (n_a * (n_h - n_m) - 2 * n_h * n_m - n_m * Math.hypot(n_a, 2 * n_h)) / (n_a + 2 * n_h * n_ratio__logo);
-    let o_logo = { n_x: n_h - n_m - n_w, n_y: n_m, n_w, n_h: n_w * n_ratio__logo };
+    // b_fit: whether that is large enough to cut it.
+    let o_logo = null;
+    if(o_setting.s_logo !== 'none'){
+        let n_m = n_a / 20;
+        let [n_x__logo, n_y__logo] = f_a_n__logo_size(o_setting.s_logo, 1);
+        let n_ratio = n_y__logo / n_x__logo;
+        let n_w = (n_a * (n_h - n_m) - 2 * n_h * n_m - n_m * Math.hypot(n_a, 2 * n_h)) / (n_a + 2 * n_h * n_ratio);
+        o_logo = { n_x: n_h - n_m - n_w, n_y: n_m, n_w, n_h: n_w * n_ratio, b_fit: Math.max(n_w, n_w * n_ratio) >= n_mm__logo_min };
+    }
 
     return {
         a_a_n__outline, a_a_a_n__valley, a_a_a_n__mountain, o_logo,
@@ -112,8 +131,8 @@ let f_a_o_line = function(o_setting){
         { s_name: 'fold_valley', s_colour: '#0000ff', a_a_o_seg: f_a_a_o_seg__fold(o_net.a_a_a_n__valley) },
         { s_name: 'fold_mountain', s_colour: '#ff0000', a_a_o_seg: f_a_a_o_seg__fold(o_net.a_a_a_n__mountain) }
     ];
-    if(o_setting.b_logo && o_net.o_logo.n_w >= n_mm__logo_min){
-        a_o_line.push({ s_name: 'logo', s_colour: '#808080', a_a_o_seg: f_a_a_o_seg__logo_dot([o_net.o_logo.n_x, o_net.o_logo.n_y], o_net.o_logo.n_w, false) });
+    if(o_net.o_logo?.b_fit){
+        a_o_line.push({ s_name: 'logo', s_colour: '#808080', a_a_o_seg: f_a_a_o_seg__logo_dot(o_setting.s_logo, [o_net.o_logo.n_x, o_net.o_logo.n_y], o_net.o_logo.n_w, false) });
     }
     // last: a cutter that keeps the file's order cuts the folds before the net comes loose.
     // An end tab of half a base ends in a point: two of the outline's corners are one.
@@ -121,6 +140,38 @@ let f_a_o_line = function(o_setting){
         f_a_o_seg__real(o_net.a_a_n__outline.slice(1).map(function(a_n, n_idx){ return f_o_line(o_net.a_a_n__outline[n_idx], a_n); }))
     ] });
     return a_o_line;
+};
+
+// The words the net writes itself, texts as text.module.js has them: 'glue' on the
+// faces that take it. On each of the six glue tabs along the top, a right triangle with
+// its square corner on an odd upright line: level, around the triangle's middle. On
+// each of the two end tabs: along the tab, read from the right, in its middle. The tab
+// the logo is cut into has none.
+let f_a_o_text = function(o_setting){
+    if(!o_setting.b_glue){ return []; }
+    let n_a = o_setting.n_mm__base;
+    let n_h = n_a * o_setting.n_ratio__height;
+    let n_t = o_setting.n_mm__tab;
+    let n_m = n_mm__glue_margin;
+    let f_o_text = function(n_mm__x, n_mm__y, n_mm__size, n_deg){
+        return { s_text: 'glue', n_mm__x, n_mm__y, n_mm__size, n_deg, s_colour: '#000000', b_rim: true };
+    };
+    let a_o_text = [];
+    // the word's box around the triangle's middle keeps the margin from the slanted
+    // fold: of the triangle's three sides the one its corners come nearest to
+    let n_mm__size = Math.min(n_mm__glue, (n_h * n_a / 6 - n_m * Math.hypot(n_h, n_a / 2)) / (n_ratio__glue_x * n_a / 4 + n_h / 2));
+    if(n_mm__size >= n_mm__glue_min){
+        for(let n_c = f_o_net(o_setting).o_logo?.b_fit ? 1 : 0; n_c < n_column; n_c++){
+            a_o_text.push(f_o_text((n_c + (n_c % 2 ? 1 : 2) / 3) * n_h, n_a / 6, n_mm__size, 0));
+        }
+    }
+    // along the tab: the word's box keeps the margin from the tab's fold, from its outer
+    // edge and, at its outer side, from both cut corners
+    n_mm__size = Math.min(n_mm__glue, n_t - 2 * n_m, (n_a - n_t - 2 * Math.SQRT2 * n_m) / (n_ratio__glue_x + 1));
+    if(n_mm__size >= n_mm__glue_min){
+        for(let n_y of [0, n_a]){ a_o_text.push(f_o_text(6 * n_h + n_t / 2, n_y + n_a / 2, n_mm__size, -90)); }
+    }
+    return a_o_text;
 };
 
 // The places of the net a picture's point snaps to in a match, beside its box's corners
@@ -145,6 +196,7 @@ let o_kind = {
         return [o_net.n_mm__x, o_net.n_mm__y];
     },
     f_a_o_line,
+    f_a_o_text,
     f_s_desc: function(){
         return 'Blue: valley folds, dashes to cut; fold them face to face. Red: mountain folds, dashes to cut; fold them back to back. Grey: cut, the logo in dots on a glue tab, hidden once glued. Black: the outline, cut.';
     },
@@ -159,4 +211,4 @@ let o_kind = {
     }
 };
 
-export { o_setting__default, n_mm__logo_min, f_o_net, f_a_a_a_n__dash, f_a_o_line, f_a_a_n__anchor, o_kind };
+export { o_setting__default, n_mm__logo_min, n_mm__glue, n_mm__glue_min, n_mm__glue_margin, n_ratio__glue_x, f_o_net, f_a_a_a_n__dash, f_a_o_line, f_a_o_text, f_a_a_n__anchor, o_kind };

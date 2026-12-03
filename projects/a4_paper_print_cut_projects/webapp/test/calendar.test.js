@@ -4,16 +4,21 @@
 // sheet's marks on the same opening. The grid, the mix, a window's own values, the
 // logo, and the SVGs read back by a path reader of their own.
 
-import { a_s_shape, a_s_door, n_ratio__hinge, n_mm__logo_x, f_a_a_n__dash, f_a_a_n__bridge, f_o_door, f_a_o_window, f_a_n__logo, f_a_s_problem } from '../calendar.module.js';
-import { f_n_len, f_n_len__path, f_a_n__at, f_b_corner, f_a_o_seg__part, f_s_d, f_a_a_o_seg__logo, f_a_a_o_seg__logo_dot as f_a_a_o_seg__logo_dot__at, f_a_n__box } from '../path.module.js';
+import { a_s_shape, a_s_door, n_ratio__hinge, n_mm__logo, f_a_a_n__dash, f_a_a_n__bridge, f_o_door, f_a_o_window, f_a_n__logo, f_a_s_problem } from '../calendar.module.js';
+import { f_n_len, f_n_len__path, f_a_n__at, f_b_corner, f_a_o_seg__part, f_s_d, o_s_name__logo, f_a_a_o_seg__logo, f_a_n__logo_size, f_a_a_o_seg__logo_dot as f_a_a_o_seg__logo_dot__at, f_a_n__box } from '../path.module.js';
 import { f_o_setting__default, f_a_n__sheet, f_a_n__box__file, f_s_svg } from '../sheet.module.js';
 
 // a calendar's settings: what every project has and the calendar's own
 let o_setting__default = f_o_setting__default('calendar');
+// a calendar with the VeryOS logo, as every calendar had it before the logo could be chosen
+let o_setting__logo = { ...o_setting__default, s_logo: 'veryos' };
 // the logo's dots as the back sheet has them
 let f_a_a_o_seg__logo_dot = function(o_setting){
-    return f_a_a_o_seg__logo_dot__at(f_a_n__logo(o_setting).slice(0, 2), n_mm__logo_x, true);
+    let [n_left, n_top, n_right] = f_a_n__logo(o_setting);
+    return f_a_a_o_seg__logo_dot__at(o_setting.s_logo, [n_left, n_top], n_right - n_left, true);
 };
+// each logo's drawing as its file in logo/ has it: the file, its width and height, its outlines
+let a_a_v__logo = [['veryos', 'veryos_logo.svg', 43.9095293518, 31.2528266758, 3], ['tracetrove', 'tracetrove-logo-solid-black.svg', 2000, 3175.42, 2], ['polyprints', 'polyprints-logo-solid-black.svg', 5779.78, 7336.94, 3]];
 
 let assert = function(b, s_message = 'assertion failed'){
     if(!b){ throw new Error(s_message); }
@@ -394,56 +399,84 @@ Deno.test('what is wrong is said: over the edge, on another window, on the logo'
     let a_o_window = f_a_o_window(o_setting__default);
     assert(f_a_s([null, { n_mm__x: a_o_window[0].n_mm__x + 31.5 }]).join() === 'Windows 1 and 2 overlap', 'overlap');
     assert(f_a_s([null, { n_mm__x: a_o_window[0].n_mm__x + 32 }]).length === 0, 'side by side');
-    let a_n = f_a_n__logo(o_setting__default);
+    let a_n = f_a_n__logo(o_setting__logo);
     let a_o = [];
     a_o[23] = { n_mm__x: a_n[0] - 15.5, n_mm__y: a_n[1] - 15.5 };
-    assert(f_a_s(a_o).join() === 'Window 24 lies on the logo', f_a_s(a_o).join());
-    assert(f_a_s(a_o, { b_logo: false }).length === 0, 'without the logo');
-    assert(f_a_s([], { n_mm__window_x: 50, b_logo: false }).length === 20, 'windows wider than their cells');
+    assert(f_a_s(a_o, { s_logo: 'veryos' }).join() === 'Window 24 lies on the logo', f_a_s(a_o, { s_logo: 'veryos' }).join());
+    assert(f_a_s(a_o).length === 0, 'without the logo');
+    // a taller logo reaches further up: a window that ends at 176, clear of the VeryOS logo's top at 177.5, lies on TraceTrove's from 174
+    a_o[23] = { n_mm__x: 261, n_mm__y: 160 };
+    assert(f_a_s(a_o, { s_logo: 'veryos' }).length === 0 && f_a_s(a_o, { s_logo: 'tracetrove' }).join() === 'Window 24 lies on the logo', f_a_s(a_o, { s_logo: 'tracetrove' }).join());
+    assert(f_a_s([], { n_mm__window_x: 50 }).length === 20, 'windows wider than their cells');
 });
 
-Deno.test('the logo: three closed outlines of its size, dotted and mirrored in the back\'s bottom right corner', function(){
-    let a_a_o_seg = f_a_a_o_seg__logo();
-    assert(a_a_o_seg.length === 3, 'outlines');
-    let a_a_n = [];
-    for(let a_o_seg of a_a_o_seg){
-        f_assert_connected(a_o_seg, true, 'logo');
-        a_a_n.push(...f_a_a_n__sample(a_o_seg, 2000));
+Deno.test('the logos: none by default; VeryOS, TraceTrove and PolyPrints, each the path of its drawing in logo/', async function(){
+    assert(o_setting__default.s_logo === 'none' && f_o_setting__default('flextangle').s_logo === 'none' && f_o_setting__default('origami_letter').s_logo === 'none', 'a logo by default');
+    assert(JSON.stringify(o_s_name__logo) === JSON.stringify({ veryos: 'VeryOS', tracetrove: 'TraceTrove', polyprints: 'PolyPrints' }), JSON.stringify(o_s_name__logo));
+    let s_module = await Deno.readTextFile(new URL('../path.module.js', import.meta.url));
+    for(let [s_logo, s_file] of a_a_v__logo){
+        // the file's one path, as the module has it but for the blanks around it and between its lines
+        let a_s_d = [...(await Deno.readTextFile(new URL(`../logo/${s_file}`, import.meta.url))).matchAll(/ d="([^"]*)"/g)].map(function(o_found){ return o_found[1].trim().split(/\s+/).join(' '); });
+        assert(a_s_d.length === 1 && s_module.includes(`${s_logo}: { s_name: '${o_s_name__logo[s_logo]}', s_d: '${a_s_d[0]}' }`), `${s_logo} is not the path of ${s_file}`);
     }
-    for(let [n_axis, n_size] of [[0, 43.9095293518], [1, 31.2528266758]]){
-        assertAlmostEquals(Math.min(...a_a_n.map(function(a_n){ return a_n[n_axis]; })), 0, 1e-5, 'logo starts at 0');
-        assertAlmostEquals(Math.max(...a_a_n.map(function(a_n){ return a_n[n_axis]; })), n_size, 1e-5, 'logo size');
-    }
-    // the two inner outlines are the same shape, turned; the outer one runs around far more
-    assertAlmostEquals(Math.abs(f_n_area(a_a_o_seg[1])), Math.abs(f_n_area(a_a_o_seg[2])), 1e-6, 'the two inner outlines');
-    assert(Math.abs(f_n_area(a_a_o_seg[0])) > 4 * Math.abs(f_n_area(a_a_o_seg[1])), 'outer outline');
+});
 
-    let a_n__box = f_a_n__logo(o_setting__default);
-    // 12 wide, 4 from the right and the bottom edge of 277 x 190
-    assert(JSON.stringify(a_n__box.map(function(n){ return +n.toFixed(6); })) === JSON.stringify([261, +(186 - 12 * 31.2528266758 / 43.9095293518).toFixed(6), 273, 186]), `logo at ${a_n__box}`);
-    let a_a_o_seg__dot = f_a_a_o_seg__logo_dot(o_setting__default);
-    let n_scale = 12 / 43.9095293518;
-    for(let a_o_seg of a_a_o_seg__dot){
-        assert(f_n_len__path(a_o_seg) <= 1 + 1e-9 && f_n_len__path(a_o_seg) > 0.5, `a dot of ${f_n_len__path(a_o_seg)}`);
-        for(let a_n of f_a_a_n__sample(a_o_seg)){
-            assert(a_n[0] >= a_n__box[0] - 1e-9 && a_n[0] <= a_n__box[2] + 1e-9 && a_n[1] >= a_n__box[1] - 1e-9 && a_n[1] <= a_n__box[3] + 1e-9, `dot at ${a_n} outside the logo's place`);
-            // mirrored: a dot's point, mirrored back, lies on the logo
-            let a_n__logo = [(a_n__box[2] - a_n[0]) / n_scale, (a_n[1] - a_n__box[1]) / n_scale];
-            assert(Math.min(...a_a_o_seg.map(function(a_o_seg__logo){ return f_n_distance__path(a_n__logo, a_o_seg__logo); })) < 1e-9, `dot at ${a_n} off the logo`);
+for(let [s_logo, , n_x, n_y, n_outline] of a_a_v__logo){
+    Deno.test(`the logo ${s_logo}: closed outlines of its drawing's size from 0, 0; 12 mm at its longer side, dotted and mirrored in the back's bottom right corner`, function(){
+        let a_a_o_seg = f_a_a_o_seg__logo(s_logo);
+        assert(a_a_o_seg.length === n_outline, `${a_a_o_seg.length} outlines`);
+        let a_a_n = [];
+        for(let a_o_seg of a_a_o_seg){
+            f_assert_connected(a_o_seg, true, 'logo');
+            a_a_n.push(...f_a_a_n__sample(a_o_seg, 2000));
         }
-    }
-    // about as many dots as the outlines' length gives, one per 1.6 mm
-    let n_len = a_a_o_seg.reduce(function(n, a_o_seg){ return n + f_n_len__path(a_o_seg); }, 0) * n_scale;
-    assert(Math.abs(a_a_o_seg__dot.length - n_len / 1.6) <= 2, `${a_a_o_seg__dot.length} dots on ${n_len}`);
+        // TraceTrove's sides are arcs: they bulge to within a thousandth of the 2000 its drawing is made for
+        for(let [n_axis, n_size] of [[0, n_x], [1, n_y]]){
+            assertAlmostEquals(Math.min(...a_a_n.map(function(a_n){ return a_n[n_axis]; })), 0, 1e-5 * n_size, 'logo starts at 0');
+            assertAlmostEquals(Math.max(...a_a_n.map(function(a_n){ return a_n[n_axis]; })), n_size, 1e-3 * n_size, 'logo size');
+        }
+        // the outer outline runs around far more than any inner one
+        for(let a_o_seg of a_a_o_seg.slice(1)){ assert(Math.abs(f_n_area(a_a_o_seg[0])) > 4 * Math.abs(f_n_area(a_o_seg)), 'outer outline'); }
+
+        // its longer side 12, 4 from the right and the bottom edge of 277 x 190
+        let o_setting = { ...o_setting__default, s_logo };
+        let a_n__size = f_a_n__logo_size(s_logo, n_mm__logo);
+        assert(Math.max(...a_n__size) === n_mm__logo || Math.abs(Math.max(...a_n__size) - n_mm__logo) < 1e-9, `${a_n__size}`);
+        assertAlmostEquals(a_n__size[1] / a_n__size[0], n_y / n_x, 1e-3, 'its shape');
+        let a_n__box = f_a_n__logo(o_setting);
+        assert(JSON.stringify(a_n__box.map(function(n){ return +n.toFixed(6); })) === JSON.stringify([+(273 - a_n__size[0]).toFixed(6), +(186 - a_n__size[1]).toFixed(6), 273, 186]), `logo at ${a_n__box}`);
+        let a_a_o_seg__dot = f_a_a_o_seg__logo_dot(o_setting);
+        let n_scale = a_n__size[0] / (f_a_n__box(a_a_o_seg)[2]);
+        for(let a_o_seg of a_a_o_seg__dot){
+            assert(f_n_len__path(a_o_seg) <= 1 + 1e-9 && f_n_len__path(a_o_seg) > 0.5, `a dot of ${f_n_len__path(a_o_seg)}`);
+            for(let a_n of f_a_a_n__sample(a_o_seg)){
+                assert(a_n[0] >= a_n__box[0] - 1e-9 && a_n[0] <= a_n__box[2] + 1e-9 && a_n[1] >= a_n__box[1] - 1e-9 && a_n[1] <= a_n__box[3] + 1e-9, `dot at ${a_n} outside the logo's place`);
+                // mirrored: a dot's point, mirrored back, lies on the logo
+                let a_n__logo = [(a_n__box[2] - a_n[0]) / n_scale, (a_n[1] - a_n__box[1]) / n_scale];
+                assert(Math.min(...a_a_o_seg.map(function(a_o_seg__logo){ return f_n_distance__path(a_n__logo, a_o_seg__logo); })) < 1e-9 * n_x, `dot at ${a_n} off the logo`);
+            }
+        }
+        // about as many dots as the outlines' length gives, one per 1.6 mm
+        let n_len = a_a_o_seg.reduce(function(n, a_o_seg){ return n + f_n_len__path(a_o_seg); }, 0) * n_scale;
+        assert(Math.abs(a_a_o_seg__dot.length - n_len / 1.6) <= 2, `${a_a_o_seg__dot.length} dots on ${n_len}`);
+    });
+}
+
+Deno.test('the VeryOS logo: its two inner outlines are the same shape, turned; 12 × 8.54 mm on the back, 40 dots', function(){
+    let a_a_o_seg = f_a_a_o_seg__logo('veryos');
+    assertAlmostEquals(Math.abs(f_n_area(a_a_o_seg[1])), Math.abs(f_n_area(a_a_o_seg[2])), 1e-6, 'the two inner outlines');
+    assert(JSON.stringify(f_a_n__logo(o_setting__logo).map(function(n){ return +n.toFixed(6); })) === JSON.stringify([261, +(186 - 12 * 31.2528266758 / 43.9095293518).toFixed(6), 273, 186]), `logo at ${f_a_n__logo(o_setting__logo)}`);
+    assert(f_a_a_o_seg__logo_dot(o_setting__logo).length === 40, `${f_a_a_o_seg__logo_dot(o_setting__logo).length} dots`);
 });
 
 let a_o_window__own = [{ n_mm__x: 40, n_mm__y: 30, n_mm__size_x: 55, n_mm__size_y: 20, s_shape: 'round', s_door: 'bottom' }, null, { s_shape: 'arch', s_door: 'top' }];
 let a_o_setting = [
     o_setting__default,
-    { ...o_setting__default, a_s_door: a_s_door, n_seed: 5, n_mm__corner: 6, a_o_window__own, b_mark: true },
-    { ...o_setting__default, n_mm__calendar_x: 210, n_mm__calendar_y: 297, n_column: 4, n_window: 25, b_outline: false, b_sheet_dot: false, b_logo: false, b_mark: false, n_mm__bridge: 0 },
+    { ...o_setting__default, a_s_door: a_s_door, n_seed: 5, n_mm__corner: 6, a_o_window__own, b_mark: true, s_logo: 'veryos' },
+    { ...o_setting__default, n_mm__calendar_x: 210, n_mm__calendar_y: 297, n_column: 4, n_window: 25, b_outline: false, b_sheet_dot: false, b_mark: false, n_mm__bridge: 0 },
     { ...o_setting__default, b_mark: true, n_mm__calendar_x: 100.5, n_mm__calendar_y: 60, n_mm__left: 31.25, n_mm__bottom: 7, n_window: 3, n_column: 3, n_mm__margin: 5, n_mm__window_x: 20, n_mm__window_y: 30, a_s_shape: ['arch'], a_s_door: ['double'] },
-    { ...o_setting__default, b_sheet_dot: false, b_mark: true }
+    { ...o_setting__default, b_sheet_dot: false, b_mark: true, s_logo: 'tracetrove' },
+    { ...o_setting__default, s_logo: 'polyprints' }
 ];
 
 a_o_setting.forEach(function(o_setting, n_idx__setting){
@@ -464,7 +497,7 @@ a_o_setting.forEach(function(o_setting, n_idx__setting){
             assert(s_box === `0 0 ${s_x} ${s_y}`, 'viewBox');
             let a_a_v = s_sheet === 'front'
                 ? [['cut', f_n('a_a_o_seg__cut')], ['fold', f_n('a_a_o_seg__fold')], ['mark', null], ['logo', null]]
-                : [['cut', null], ['fold', null], ['mark', o_setting.b_mark ? f_n('a_a_o_seg__mark') : null], ['logo', o_setting.b_logo ? f_a_a_o_seg__logo_dot(o_setting).length : null]];
+                : [['cut', null], ['fold', null], ['mark', o_setting.b_mark ? f_n('a_a_o_seg__mark') : null], ['logo', o_setting.s_logo !== 'none' ? f_a_a_o_seg__logo_dot(o_setting).length : null]];
             a_a_v.push(['sheet', o_setting.b_sheet_dot ? 4 : null]);
             for(let [s_name, n_line] of a_a_v){
                 let s_d = f_s_d__of(s_svg, `${s_sheet}_${s_name}`);
@@ -564,19 +597,20 @@ Deno.test('a file\'s box: the sheet with its dots in the file, the calendar with
     let a_n = f_a_n__box__file(o_setting, 'front');
     [15 + 247 / 12 - 16, 19, 277 - 15 - 247 / 12 + 16, 171].forEach(function(n, n_idx){ assertAlmostEquals(a_n[n_idx], n, 1e-9, 'front without the edge'); });
     // the back reaches to the logo; without logo and marks it holds nothing
-    assert(String(f_a_n__box__file(o_setting, 'back').slice(2)) === '273,186', 'back without the edge');
-    assert(f_a_n__box__file({ ...o_setting, b_logo: false, b_mark: false }, 'back') === null, 'an empty back');
-    assert(!f_s_svg({ ...o_setting, b_logo: false, b_mark: false }, 'back').includes('<path'), 'an empty back file');
+    assert(String(f_a_n__box__file({ ...o_setting, s_logo: 'veryos' }, 'back').slice(2)) === '273,186', 'back without the edge');
+    assert(f_a_n__box__file({ ...o_setting, b_mark: false }, 'back') === null, 'an empty back');
+    assert(!f_s_svg({ ...o_setting, b_mark: false }, 'back').includes('<path'), 'an empty back file');
 });
 
 Deno.test('the back\'s file cuts the calendar\'s edge and not the windows, unless the marks are asked for', function(){
     let f_s_id = function(o_more, s_sheet = 'back'){ return [...f_s_svg({ ...o_setting__default, ...o_more }, s_sheet).matchAll(/<path id="([a-z_]+)"/g)].map(function(o_found){ return o_found[1]; }).join(); };
     assert(o_setting__default.b_mark === false, 'the marks are on by default');
-    // by default: the paper's corners, the logo's dots, the calendar's edge
-    assert(f_s_id({}) === 'back_sheet,back_logo,back_outline', f_s_id({}));
-    assert(f_s_id({ b_logo: false, b_sheet_dot: false }) === 'back_outline', f_s_id({ b_logo: false, b_sheet_dot: false }));
+    // by default: the paper's corners and the calendar's edge; with a logo its dots between them
+    assert(f_s_id({}) === 'back_sheet,back_outline', f_s_id({}));
+    assert(f_s_id({ s_logo: 'polyprints' }) === 'back_sheet,back_logo,back_outline', f_s_id({ s_logo: 'polyprints' }));
+    assert(f_s_id({ b_sheet_dot: false }) === 'back_outline', f_s_id({ b_sheet_dot: false }));
     // the marks asked for: one path more, with a mark at every window
-    assert(f_s_id({ b_mark: true }) === 'back_sheet,back_mark,back_logo,back_outline', f_s_id({ b_mark: true }));
+    assert(f_s_id({ b_mark: true, s_logo: 'veryos' }) === 'back_sheet,back_mark,back_logo,back_outline', f_s_id({ b_mark: true, s_logo: 'veryos' }));
     let n_mark = f_a_o_window(o_setting__default).reduce(function(n, o_window){ return n + f_o_door(o_window, o_setting__default).a_a_o_seg__mark.length; }, 0);
     let s_d = f_s_svg({ ...o_setting__default, b_mark: true }, 'back').match(/<path id="back_mark"[^>]* d="([^"]*)"/)[1];
     assert(n_mark >= 4 * 24 && (s_d.match(/M/g) || []).length === n_mark, `${(s_d.match(/M/g) || []).length} marks in the file, ${n_mark} at the windows`);

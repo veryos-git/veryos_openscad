@@ -17,7 +17,7 @@
 
 import {
     f_o_line, f_o_arc, f_n_len, f_n_len__path, f_a_n__at, f_a_n__start, f_a_n__end, f_b_corner, f_a_o_seg__part, f_a_o_seg__real, f_o_seg__moved,
-    n_ratio__logo, f_a_a_o_seg__logo_dot
+    f_a_n__logo_size, f_a_a_o_seg__logo_dot
 } from './path.module.js';
 import { f_b_covered__together } from './picture.module.js';
 
@@ -52,7 +52,8 @@ let o_setting__default = {
     // by hand; without them the back's file cuts the calendar's edge and not the windows
     b_mark: false,
     n_mm__mark: 3,
-    b_logo: true,
+    // the logo cut in dots into the back sheet: 'none', or one of path.module.js's
+    s_logo: 'none',
     // what a window has of its own instead of the grid's: a_o_window__own[n_idx] with any
     // of n_mm__x, n_mm__y, n_mm__size_x, n_mm__size_y, s_shape, s_door
     a_o_window__own: []
@@ -61,9 +62,9 @@ let o_setting__default = {
 // where the window is that wide.
 let n_ratio__hinge = 0.5;
 
-// The logo on the back sheet: in the bottom right corner as seen from the front, and
-// mirrored: it is read from behind.
-let n_mm__logo_x = 12;
+// The logo on the back sheet: in the bottom right corner as seen from the front, its
+// longer side this long, and mirrored: it is read from behind.
+let n_mm__logo = 12;
 let n_mm__logo_edge = 4;
 
 // Dashes about n_dash long along n_len, n_gap apart and from both ends: as many as come
@@ -338,11 +339,12 @@ let f_a_o_window = function(o_setting){
     });
 };
 
-// The logo's place on the back sheet: left, top, right, bottom.
+// The logo's place on the back sheet: left, top, right, bottom. Of a calendar with a logo.
 let f_a_n__logo = function(o_setting){
     let n_right = o_setting.n_mm__calendar_x - n_mm__logo_edge;
     let n_bottom = o_setting.n_mm__calendar_y - n_mm__logo_edge;
-    return [n_right - n_mm__logo_x, n_bottom - n_mm__logo_x * n_ratio__logo, n_right, n_bottom];
+    let [n_x, n_y] = f_a_n__logo_size(o_setting.s_logo, n_mm__logo);
+    return [n_right - n_x, n_bottom - n_y, n_right, n_bottom];
 };
 
 // Every window's box: left, top, right, bottom.
@@ -386,7 +388,7 @@ let f_a_s_problem = function(o_setting){
         if(a_n[0] < 0 || a_n[1] < 0 || a_n[2] > o_setting.n_mm__calendar_x || a_n[3] > o_setting.n_mm__calendar_y){
             a_s_problem.push(`Window ${n_idx + 1} reaches over the calendar's edge`);
         }
-        if(o_setting.b_logo && f_b_overlap(a_n, f_a_n__logo(o_setting))){
+        if(o_setting.s_logo !== 'none' && f_b_overlap(a_n, f_a_n__logo(o_setting))){
             a_s_problem.push(`Window ${n_idx + 1} lies on the logo`);
         }
         a_a_n.slice(0, n_idx).forEach(function(a_n__other, n_idx__other){
@@ -410,9 +412,9 @@ let f_a_o_line = function(o_setting, s_sheet){
         a_o_line.push({ s_name: 'fold', s_colour: '#0000ff', a_a_o_seg: f_a_a_o_seg('a_a_o_seg__fold') });
     } else {
         if(o_setting.b_mark){ a_o_line.push({ s_name: 'mark', s_colour: '#000000', a_a_o_seg: f_a_a_o_seg('a_a_o_seg__mark') }); }
-        if(o_setting.b_logo){
-            let [n_left, n_top] = f_a_n__logo(o_setting);
-            a_o_line.push({ s_name: 'logo', s_colour: '#808080', a_a_o_seg: f_a_a_o_seg__logo_dot([n_left, n_top], n_mm__logo_x, true) });
+        if(o_setting.s_logo !== 'none'){
+            let [n_left, n_top, n_right] = f_a_n__logo(o_setting);
+            a_o_line.push({ s_name: 'logo', s_colour: '#808080', a_a_o_seg: f_a_a_o_seg__logo_dot(o_setting.s_logo, [n_left, n_top], n_right - n_left, true) });
         }
     }
     // last: a cutter that keeps the file's order cuts the windows before the sheet comes loose
@@ -470,6 +472,6 @@ let o_kind = {
 };
 
 export {
-    a_s_shape, a_s_door, o_setting__default, n_ratio__hinge, n_mm__logo_x,
+    a_s_shape, a_s_door, o_setting__default, n_ratio__hinge, n_mm__logo,
     f_a_a_n__dash, f_a_a_n__bridge, f_o_door, f_a_o_window, f_a_n__logo, f_a_s_problem, f_a_o_line, f_a_a_n__anchor, f_a_a_n__spot, o_kind
 };

@@ -13,6 +13,8 @@
 //   f_a_o_line             the lines of a sheet's cutting file, kind by kind in the
 //                          file's order: s_name, s_colour, the paths a_a_o_seg of
 //                          path.module.js, b_closed where a path ends where it starts
+//   f_a_o_text             the words a sheet's print gets from the pattern itself, texts
+//                          as text.module.js has them; a kind that writes none has none
 //   f_s_desc               what a sheet's cutting file says about its lines
 //   f_a_s_problem          what is wrong with it and its pictures, in words
 //   f_a_a_n__anchor        the places a picture's point snaps to in a match, beside the

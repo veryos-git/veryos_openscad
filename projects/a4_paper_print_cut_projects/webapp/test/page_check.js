@@ -7,11 +7,11 @@
 // print's pages as PDF and PNG files read back, the cutting files; projects saved,
 // opened, changed and deleted, looked up in the server's folder. All that with an
 // advent calendar; then a flextangle, another kind of pattern: its own steps and
-// fields, its one sheet, pictures, print and files, and back and forth between the
+// fields, its one sheet, each logo, texts and its own words, pictures, print and files, and back and forth between the
 // kinds; the home page at the first start, and with a project on screen; an origami
 // letter, the third kind: its steps, fields, lines and file. Needs google-chrome
 // and pdftoppm; the app is served on port 8779, its projects kept in a folder of the run.
-// With a folder as argument the readme's six pictures of the app are saved there:
+// With a folder as argument the readme's seven pictures of the app are saved there:
 // deno task check .
 
 import { f_a_o_window, f_o_door } from '../calendar.module.js';
@@ -199,17 +199,17 @@ try{
     // ---- the steps
     let o_state = await f_o_state();
     f_check('opens on the first step, the front sheet shown', o_state.s_step === 'paper' && o_state.s_step__open === 'paper' && o_state.s_step__current === 'paper' && o_state.s_sheet === 'front', o_state);
-    f_check('five steps in the bar', await o_page.f_v(`[...document.querySelectorAll('#el_step button')].map(function(el){ return el.textContent; }).join()`) === '1Paper,2Windows,3Picture,4Cuts,5Print and cut');
+    f_check('six steps in the bar', await o_page.f_v(`[...document.querySelectorAll('#el_step button')].map(function(el){ return el.textContent; }).join()`) === '1Paper,2Windows,3Picture,4Text,5Cuts,6Print and cut');
     let a_s_name__missing = await o_page.f_v(`${JSON.stringify(Object.keys(o_setting__default))}.filter(function(s_name){ return !document.getElementById('el_panel').elements[s_name]; })`);
-    f_check('every setting has a field but the kind, the pictures, the seed and the windows\' own values', String(a_s_name__missing) === 's_kind,a_o_picture__front,a_o_picture__back,n_seed,a_o_window__own', a_s_name__missing);
+    f_check('every setting has a field but the kind, the pictures, the texts, the seed and the windows\' own values', String(a_s_name__missing) === 's_kind,a_o_picture__front,a_o_picture__back,a_o_text__front,a_o_text__back,n_seed,a_o_window__own', a_s_name__missing);
     f_check('every field lies in a step', await o_page.f_v(`[...document.getElementById('el_panel').elements].every(function(el){ return el.closest('.step'); })`));
-    for(let s_step of ['pattern', 'picture', 'cut', 'output', 'paper']){
+    for(let s_step of ['pattern', 'picture', 'text', 'cut', 'output', 'paper']){
         await f_step(s_step);
         o_state = await f_o_state();
         f_check(`step ${s_step}: its settings alone`, o_state.s_step === s_step && o_state.s_step__open === s_step && o_state.s_step__current === s_step, o_state);
         f_check(`step ${s_step}: the panel needs no scrolling sideways, the page none at all`, o_state.a_n__panel_scroll[0] <= o_state.a_n__panel_scroll[1] && o_state.a_n__window[2] <= o_state.a_n__window[0] && o_state.a_n__window[3] <= o_state.a_n__window[1], o_state.a_n__window);
     }
-    for(let s_step of ['pattern', 'picture', 'cut', 'output']){
+    for(let s_step of ['pattern', 'picture', 'text', 'cut', 'output']){
         await o_page.f_click_on('.step:not([hidden]) .next button');
         f_check(`Next leads to step ${s_step}`, (await f_o_state()).s_step__open === s_step);
     }
@@ -240,7 +240,7 @@ try{
         await f_check_fit(`${n_x} x ${n_y}`, 297 / 210);
     }
     await o_page.f_size(400, 800);
-    for(let s_step of ['paper', 'pattern', 'picture', 'cut', 'output']){
+    for(let s_step of ['paper', 'pattern', 'picture', 'text', 'cut', 'output']){
         await f_step(s_step);
         o_state = await f_o_state();
         f_check(`400 wide, step ${s_step}: the sheet over the settings, nothing wider than the window`, o_state.a_n__stage[3] <= o_state.a_n__panel[1] + 1 && o_state.a_n__window[2] <= 400 && o_state.a_n__panel_scroll[0] <= o_state.a_n__panel_scroll[1]
@@ -627,12 +627,12 @@ try{
     await f_step('cut');
     o_state = await f_o_state();
     let f_s_id__back = function(o_setting){ return [...f_s_svg(o_setting, 'back').matchAll(/<path id="([a-z_]+)"/g)].map(function(o_found){ return o_found[1]; }).join(); };
-    f_check('Cuts: Marks on the back is off at first, their length grey: the back\'s file holds the paper\'s corners, the logo and the calendar\'s edge', await o_page.f_v(`!document.getElementById('el_panel').elements.b_mark.checked && document.getElementById('el_panel').elements.n_mm__mark.disabled`)
-        && f_s_id__back(o_state.o_setting) === 'back_sheet,back_logo,back_outline' && await o_page.f_v(`document.querySelectorAll('#el_sheet__back .line .cut path').length`) === 3, f_s_id__back(o_state.o_setting));
+    f_check('Cuts: Marks on the back is off at first, their length grey, and no logo chosen: the back\'s file holds the paper\'s corners and the calendar\'s edge', await o_page.f_v(`!document.getElementById('el_panel').elements.b_mark.checked && document.getElementById('el_panel').elements.n_mm__mark.disabled && document.getElementById('el_panel').elements.s_logo.value === 'none'`)
+        && f_s_id__back(o_state.o_setting) === 'back_sheet,back_outline' && await o_page.f_v(`document.querySelectorAll('#el_sheet__back .line .cut path').length`) === 2, f_s_id__back(o_state.o_setting));
     await o_page.f_click_on('[name=b_mark]');
     o_state = await f_o_state();
-    f_check('switched on: the marks are in the back\'s file and on the sheet, their length can be set, and with a picture on the back it is said that they cut into it', o_state.o_setting.b_mark === true && f_s_id__back(o_state.o_setting) === 'back_sheet,back_mark,back_logo,back_outline'
-        && await o_page.f_v(`document.querySelectorAll('#el_sheet__back .line .cut path').length === 4 && !document.getElementById('el_panel').elements.n_mm__mark.disabled`) && o_state.s_status === 'The marks on the back are cut into its picture: leave them out, under Cuts', o_state.s_status);
+    f_check('switched on: the marks are in the back\'s file and on the sheet, their length can be set, and with a picture on the back it is said that they cut into it', o_state.o_setting.b_mark === true && f_s_id__back(o_state.o_setting) === 'back_sheet,back_mark,back_outline'
+        && await o_page.f_v(`document.querySelectorAll('#el_sheet__back .line .cut path').length === 3 && !document.getElementById('el_panel').elements.n_mm__mark.disabled`) && o_state.s_status === 'The marks on the back are cut into its picture: leave them out, under Cuts', o_state.s_status);
     await o_page.f_click_on('[name=b_mark]');
     o_state = await f_o_state();
     f_check('Cuts: the marks switched off, their length with them, nothing wrong', o_state.o_setting.b_mark === false && o_state.s_status === '' && await o_page.f_v(`document.getElementById('el_panel').elements.n_mm__mark.disabled`), o_state.s_status);
@@ -641,9 +641,74 @@ try{
         return n + o_door.a_a_o_seg__cut.length - o_door.a_a_o_seg__chain.length;
     }, 0);
     f_check('the bridges are counted', n_bridge > 50 && await o_page.f_v(`document.getElementById('el_bridge').textContent`) === `${n_bridge} bridges in all.`, await o_page.f_v(`document.getElementById('el_bridge').textContent`));
-    await o_page.f_click_on('[name=b_logo]');
-    f_check('the logo switched off: not in the back\'s file', (await f_o_state()).o_setting.b_logo === false && !f_s_svg((await f_o_state()).o_setting, 'back').includes('back_logo'));
-    await o_page.f_click_on('[name=b_logo]');
+    f_check('Logo on the back: None, VeryOS, TraceTrove or PolyPrints', await o_page.f_v(`[...document.getElementById('el_panel').elements.s_logo.options].map(function(el){ return el.value + ' ' + el.textContent; }).join()`) === 'none None,veryos VeryOS,tracetrove TraceTrove,polyprints PolyPrints');
+    // each logo's box on the back sheet, in mm from the sheet's left and top: its longer side 12, 4 from the calendar's right and bottom edge
+    for(let [s_logo, n_x, n_y] of [['veryos', 12, 8.54], ['tracetrove', 7.56, 12], ['polyprints', 9.45, 12]]){
+        await o_page.f_fill('s_logo', s_logo);
+        o_state = await f_o_state();
+        let s_d = await o_page.f_v(`document.querySelector('#el_sheet__back #back_logo')?.getAttribute('d') ?? ''`);
+        let a_n__logo = await o_page.f_v(`(function(){ let o = document.querySelector('#el_sheet__back #back_logo').getBoundingClientRect(); let o_sheet = document.getElementById('el_sheet__back').getBoundingClientRect(); return [o.left - o_sheet.left, o.top - o_sheet.top, o.right - o_sheet.left, o.bottom - o_sheet.top]; })()`);
+        let n_px__per_mm = (o_state.a_n__sheet[2] - o_state.a_n__sheet[0]) / o_state.o_setting.n_mm__sheet_x;
+        let [n_right, n_bottom] = [o_state.o_setting.n_mm__left + o_state.o_setting.n_mm__calendar_x - 4, o_state.o_setting.n_mm__sheet_y - o_state.o_setting.n_mm__bottom - 4];
+        f_check(`the logo ${s_logo} chosen: in the back's file and on the sheet as the module's dots, ${n_x} × ${n_y} mm in the calendar's bottom right corner`, o_state.o_setting.s_logo === s_logo && f_s_id__back(o_state.o_setting) === 'back_sheet,back_logo,back_outline'
+            && s_d.length > 500 && s_d === f_s_svg({ ...o_state.o_setting, b_sheet_dot: false }, 'back').match(/id="back_logo"[^>]* d="([^"]*)"/)[1]
+            && f_b_near(a_n__logo.map(function(n){ return n / n_px__per_mm; }), [n_right - n_x, n_bottom - n_y, n_right, n_bottom], 0.5), [o_state.o_setting.s_logo, a_n__logo.map(function(n){ return +(n / n_px__per_mm).toFixed(2); }), [n_right, n_bottom]]);
+    }
+    await o_page.f_fill('s_logo', 'none');
+    f_check('None again: no logo in the back\'s file', (await f_o_state()).o_setting.s_logo === 'none' && !f_s_svg((await f_o_state()).o_setting, 'back').includes('back_logo') && await o_page.f_v(`!document.querySelector('#back_logo')`));
+
+    // texts on a pattern of two sheets
+    await f_step('text');
+    let f_o_text__page = function(){
+        return o_page.f_v(`(function(){
+            let f_b = function(el){ return Boolean(el) && el.getClientRects().length > 0; };
+            let el_panel = document.getElementById('el_panel');
+            let o_setting = JSON.parse(localStorage.getItem('paper_advent_calendar'));
+            return {
+                a_o_text__front: o_setting.a_o_text__front, a_o_text__back: o_setting.a_o_text__back,
+                s_title: document.getElementById('el_text_title').textContent,
+                s_hint: document.getElementById('el_text_hint').textContent,
+                b_field: f_b(document.getElementById('el_text')),
+                b_remove: !document.getElementById('el_text_remove').disabled,
+                b_add__main: document.getElementById('el_text_add').classList.contains('main'),
+                b_choice: f_b(document.getElementById('el_text_sheet')),
+                s_has: [...document.querySelectorAll('#el_text_sheet .has input')].map(function(el){ return el.value; }).join(),
+                s_field: ['s_text', 'n_mm__x', 'n_mm__y', 'n_mm__size', 'n_deg', 's_colour'].map(function(s_name){ return el_panel.elements['text__' + s_name].value; }).join('|'),
+                s_focus: document.activeElement?.name ?? '',
+                a_s_text: [...document.querySelectorAll('.sheet.shown .text text')].map(function(el){ return el.textContent; }),
+                n_text__own: document.querySelectorAll('.sheet.shown .text text[data-text]').length,
+                n_hit: document.querySelectorAll('.sheet.shown .screen rect.hit').length,
+                s_hit__selected: [...document.querySelectorAll('.sheet.shown .screen rect.hit.selected')].map(function(el){ return el.dataset.text; }).join(),
+                s_sheet: document.querySelector('.sheet.shown').dataset.sheet,
+                s_has_print: [...document.querySelectorAll('.sheet.has_print')].map(function(el){ return el.dataset.sheet; }).join()
+            };
+        })()`);
+    };
+    // a text's box on the sheet shown, in the window's pixels: left, top, right, bottom, and its middle
+    let f_a_n__text = function(n_idx){
+        return o_page.f_v(`(function(){ let o = document.querySelector('.sheet.shown .text text[data-text="${n_idx}"]').getBoundingClientRect(); return [o.left, o.top, o.right, o.bottom, (o.left + o.right) / 2, (o.top + o.bottom) / 2]; })()`);
+    };
+    await o_page.f_click_on('[name=s_sheet__text][value=back] + span');
+    let o_text__page = await f_o_text__page();
+    f_check('step Text, a calendar: the sheet to choose, the back\'s texts named; none yet, nothing to remove, no fields, no words on the sheet', o_text__page.b_choice && o_text__page.s_sheet === 'back' && o_text__page.s_title === 'Texts of the back sheet' && o_text__page.s_hint === 'None yet.'
+        && !o_text__page.b_field && !o_text__page.b_remove && o_text__page.b_add__main && o_text__page.a_s_text.length === 0 && o_text__page.n_hit === 0 && o_text__page.s_has === '', o_text__page);
+    await o_page.f_click_on('#el_text_add');
+    await o_page.f_type('24');
+    o_text__page = await f_o_text__page();
+    f_check('Add a text, then typed 24: on the back sheet in the calendar\'s middle, chosen, its fields shown; the back is marked as having a text, the front has none', JSON.stringify(o_text__page.a_o_text__back) === '[{"s_text":"24","n_mm__x":138.5,"n_mm__y":95,"n_mm__size":6,"n_deg":0,"s_colour":"#000000"}]'
+        && o_text__page.a_o_text__front.length === 0 && o_text__page.s_has === 'back' && o_text__page.b_field && o_text__page.b_remove && o_text__page.s_field === '24|138.5|95|6|0|#000000' && o_text__page.s_hint === '1 text; the chosen one:'
+        && String(o_text__page.a_s_text) === '24' && o_text__page.s_hit__selected === '0', o_text__page);
+    await o_page.f_click_on('[name=s_sheet__text][value=front] + span');
+    o_text__page = await f_o_text__page();
+    f_check('the front sheet chosen: its texts, none; the back still marked', o_text__page.s_sheet === 'front' && o_text__page.s_title === 'Texts of the front sheet' && o_text__page.s_hint === 'None yet.' && !o_text__page.b_field && o_text__page.s_has === 'back' && o_text__page.a_s_text.length === 0, o_text__page);
+    await o_page.f_click_on('[name=s_sheet__text][value=back] + span');
+    o_text__page = await f_o_text__page();
+    f_check('the back again: its text is there, none chosen until it is clicked', o_text__page.s_hint === '1 text. Click one on the sheet to change it.' && !o_text__page.b_field && o_text__page.n_hit === 1 && o_text__page.s_hit__selected === '', o_text__page);
+    await o_page.f_click((await f_a_n__text(0)).slice(4));
+    f_check('clicked on the sheet: chosen, its fields shown', (await f_o_text__page()).s_hit__selected === '0' && (await f_o_text__page()).s_field === '24|138.5|95|6|0|#000000');
+    await o_page.f_click_on('#el_text_remove');
+    o_text__page = await f_o_text__page();
+    f_check('Remove it: no text left, nothing marked', o_text__page.a_o_text__back.length === 0 && o_text__page.s_has === '' && o_text__page.s_hint === 'None yet.' && !o_text__page.b_field, o_text__page);
     await f_step('picture');
     await o_page.f_click_on('#el_picture_remove');
     await f_until(`!document.getElementById('el_sheet__back').classList.contains('has_picture')`);
@@ -1467,6 +1532,10 @@ try{
                 s_file: f_s('el_file'),
                 s_button: [...document.querySelectorAll('[data-page], [data-download]')].map(function(el){ return el.textContent; }).join(),
                 s_id: [...document.querySelectorAll('.sheet.shown .cut path')].map(function(el){ return el.id; }).join(),
+                // the words the net writes itself, and how high their letters are
+                s_glue: [...document.querySelectorAll('.sheet.shown .text text:not([data-text])')].map(function(el){ return el.textContent; }).join(),
+                s_glue__size: [...new Set([...document.querySelectorAll('.sheet.shown .text text:not([data-text])')].map(function(el){ return el.getAttribute('font-size'); }))].join(),
+                s_glue__note: f_s('el_glue'),
                 s_width: [...new Set([...document.querySelectorAll('.sheet.shown .cut path')].map(function(el){ return el.getAttribute('stroke-width'); }))].join(),
                 s_d__valley: document.querySelector('.sheet.shown #front_fold_valley')?.getAttribute('d') ?? '',
                 a_n__sheet: f_a_n(document.querySelector('.sheet.shown')),
@@ -1494,20 +1563,20 @@ try{
     await f_press('Discard');
     await f_until(`document.getElementById('el_kind').textContent === 'Flextangle'`);
     let o_flex = await f_o_flex();
-    f_check('New, Flextangle: named in the bar, step 2 is Shape, the first step open, one sheet and no choice of sheets', o_flex.s_kind === 'Flextangle' && o_flex.s_step === '1Paper,2Shape,3Picture,4Cuts,5Print and cut' && o_flex.s_step__open === 'paper'
+    f_check('New, Flextangle: named in the bar, step 2 is Shape, the first step open, one sheet and no choice of sheets', o_flex.s_kind === 'Flextangle' && o_flex.s_step === '1Paper,2Shape,3Picture,4Text,5Cuts,6Print and cut' && o_flex.s_step__open === 'paper'
         && o_flex.s_sheet === 'front' && o_flex.n_choice === 0 && (await f_o_project()).s_title === 'new', o_flex);
     f_check('its settings are a flextangle\'s of the first start', JSON.stringify(o_flex.o_setting) === JSON.stringify(f_o_setting__default('flextangle')), o_flex.o_setting);
     a_s_name__missing = await o_page.f_v(`${JSON.stringify(Object.keys(f_o_setting__default('flextangle')))}.filter(function(s_name){ return !document.getElementById('el_panel').elements[s_name]; })`);
-    f_check('every setting of it has a field but the kind and the pictures, and every field lies in a step', String(a_s_name__missing) === 's_kind,a_o_picture__front,a_o_picture__back'
+    f_check('every setting of it has a field but the kind, the pictures and the texts, and every field lies in a step', String(a_s_name__missing) === 's_kind,a_o_picture__front,a_o_picture__back,a_o_text__front,a_o_text__back'
         && await o_page.f_v(`[...document.getElementById('el_panel').elements].every(function(el){ return el.closest('.step'); })`), a_s_name__missing);
     f_check('nothing of the calendar is left in the page', await o_page.f_v(`!document.getElementById('el_own_title') && !document.getElementById('el_panel').elements.n_window && !document.getElementById('el_download__back') && !document.querySelector('.hit, .opening')`));
     f_check('step Paper: the net\'s size from its shape, and what its place leaves', o_flex.s_size === 'Size 248 × 100 mm, by its triangles: step 2, Shape.' && o_flex.s_place === 'That leaves 39 mm to the sheet\'s right edge and 100 mm to its top.' && o_flex.s_status === '', [o_flex.s_size, o_flex.s_place, o_flex.s_status]);
-    f_check('the sheet shows the net: the paper\'s corners, folds, logo, the outline last; the outline 248 × 100 mm, 10 from the sheet\'s left and bottom', o_flex.s_id === 'front_sheet,front_fold_valley,front_fold_mountain,front_logo,front_outline'
-        && f_b_near(f_a_n__outline(o_flex), [10, 10, 248, 100], 0.5), [o_flex.s_id, f_a_n__round(f_a_n__outline(o_flex))]);
+    f_check('the sheet shows the net: the paper\'s corners, folds, no logo, the outline last; the outline 248 × 100 mm, 10 from the sheet\'s left and bottom; \'glue\' on its 8 tabs', o_flex.s_id === 'front_sheet,front_fold_valley,front_fold_mountain,front_outline'
+        && f_b_near(f_a_n__outline(o_flex), [10, 10, 248, 100], 0.5) && o_flex.s_glue === 'glue,glue,glue,glue,glue,glue,glue,glue', [o_flex.s_id, f_a_n__round(f_a_n__outline(o_flex)), o_flex.s_glue]);
     await o_page.f_click_on('#el_legend_box summary');
     f_check('Line colours: 6 kinds of line', await o_page.f_v(`document.querySelectorAll('#el_legend li').length`) === 6);
     await o_page.f_click(await f_a_n__px__net([124, 50]));
-    for(let s_step of ['pattern', 'picture', 'cut', 'output', 'paper']){
+    for(let s_step of ['pattern', 'picture', 'text', 'cut', 'output', 'paper']){
         await f_step(s_step);
         o_flex = await f_o_flex();
         f_check(`flextangle, step ${s_step}: its settings alone, nothing to scroll sideways`, o_flex.s_step__open === s_step && o_flex.a_n__panel_scroll[0] <= o_flex.a_n__panel_scroll[1] && o_flex.a_n__window[2] <= o_flex.a_n__window[0] && o_flex.a_n__window[3] <= o_flex.a_n__window[1], o_flex.a_n__window);
@@ -1520,11 +1589,27 @@ try{
     o_flex = await f_o_flex();
     f_check('an end tab longer than half the base: said with its step, the step marked', o_flex.s_status.startsWith('Shape, End tab: ') && o_flex.s_step__bad === 'pattern' && o_flex.o_setting.n_mm__tab === 8, o_flex.s_status);
     await o_page.f_fill('n_mm__tab', 8);
-    await o_page.f_fill('n_mm__base', 20);
-    await f_step('cut');
-    o_flex = await f_o_flex();
-    f_check('base 20: the glue tab is too small for the logo, said, and it is left out', o_flex.s_fold === 'The glue tab leaves the logo 6.09 mm in width, less than 8: left out.' && o_flex.s_id === 'front_sheet,front_fold_valley,front_fold_mountain,front_outline', [o_flex.s_fold, o_flex.s_id]);
     await o_page.f_fill('n_mm__base', 40);
+    await f_step('cut');
+    // each logo's box on the first glue tab, in the net's mm: in the tab's square corner at 40 / 0, 2 mm from the top edge and from the fold
+    for(let [s_logo, n_x, n_y] of [['veryos', 12.18, 8.67], ['tracetrove', 7.07, 11.23], ['polyprints', 8.34, 10.59]]){
+        await o_page.f_fill('s_logo', s_logo);
+        o_flex = await f_o_flex();
+        let a_n__logo = await o_page.f_v(`(function(){ let o = document.querySelector('.sheet.shown #front_logo').getBoundingClientRect(); let o_net = document.querySelector('.sheet.shown #front_outline').getBoundingClientRect(); return [o.left - o_net.left, o.top - o_net.top, o.right - o_net.left, o.bottom - o_net.top]; })()`);
+        let n_px__per_mm = (o_flex.a_n__sheet[2] - o_flex.a_n__sheet[0]) / 297;
+        f_check(`Logo on a glue tab, ${s_logo}: dotted in the first tab's corner, ${n_x} × ${n_y} mm, as the module has it; that tab has no word, the other 7 have`, o_flex.o_setting.s_logo === s_logo && o_flex.s_id === 'front_sheet,front_fold_valley,front_fold_mountain,front_logo,front_outline'
+            && f_b_near(a_n__logo.map(function(n){ return n / n_px__per_mm; }), [38 - n_x, 2, 38, 2 + n_y], 0.3) && o_flex.s_glue === 'glue,glue,glue,glue,glue,glue,glue' && o_flex.s_fold === ''
+            && await o_page.f_v(`document.querySelector('.sheet.shown #front_logo').getAttribute('d')`) === f_s_svg({ ...o_flex.o_setting, b_sheet_dot: false }, 'front').match(/id="front_logo"[^>]* d="([^"]*)"/)[1], [o_flex.s_id, a_n__logo.map(function(n){ return +(n / n_px__per_mm).toFixed(2); }), o_flex.s_glue]);
+    }
+    await o_page.f_fill('s_logo', 'veryos');
+    await o_page.f_fill('n_mm__base', 20);
+    o_flex = await f_o_flex();
+    f_check('base 20: the glue tab is too small for the logo, said, and it is left out; its tab says glue again, the words 2.11 and 2.87 mm high, as their tabs leave', o_flex.s_fold === 'The glue tab leaves the logo 6.09 mm at its longer side, less than 8: left out.' && o_flex.s_id === 'front_sheet,front_fold_valley,front_fold_mountain,front_outline'
+        && o_flex.s_glue.split(',').length === 8 && o_flex.s_glue__size === '2.1098,2.8661', [o_flex.s_fold, o_flex.s_id, o_flex.s_glue, o_flex.s_glue__size]);
+    await o_page.f_fill('n_mm__base', 40);
+    await o_page.f_fill('s_logo', 'none');
+    o_flex = await f_o_flex();
+    f_check('base 40, no logo: the net without it, 8 words of 4 mm', o_flex.o_setting.s_logo === 'none' && o_flex.s_id === 'front_sheet,front_fold_valley,front_fold_mountain,front_outline' && o_flex.s_glue.split(',').length === 8 && o_flex.s_glue__size === '4' && o_flex.s_fold === '', [o_flex.s_id, o_flex.s_glue__size]);
     let s_setting__flex = JSON.stringify((await f_o_flex()).o_setting);
     await f_step('pattern');
     await o_page.f_drag(await f_a_n__px__net([40, 20]), await f_a_n__px__net([90, 60]));
@@ -1535,10 +1620,105 @@ try{
     await o_page.f_fill('n_mm__line', 0.45);
     o_flex = await f_o_flex();
     f_check('step Cuts, dash 1.4, gap 3.9, line 0.45: the sheet\'s folds are the module\'s, the lines 0.45 wide', o_flex.s_d__valley === f_d__valley(o_flex.o_setting) && o_flex.s_d__valley.startsWith('M 40 4 L 40 5.4 M 40 9.3 L 40 10.7 ') && o_flex.s_width === '0.45' && o_flex.s_fold === '', [o_flex.s_d__valley.slice(0, 60), o_flex.s_width]);
-    await o_page.f_click_on('[name=b_logo]');
+
+    // texts on the net, and its own words
+    await f_step('text');
+    o_text__page = await f_o_text__page();
+    f_check('step Text, a flextangle: no sheet to choose, no text of the project\'s own; the net\'s 8 words are on the sheet and none of them is to take hold of; the switch for them is on', !o_text__page.b_choice && o_text__page.s_title === 'Texts' && o_text__page.s_hint === 'None yet.'
+        && o_text__page.a_s_text.length === 8 && o_text__page.n_text__own === 0 && o_text__page.n_hit === 0 && o_text__page.s_has_print === 'front' && await o_page.f_v(`document.getElementById('el_panel').elements.b_glue.checked`) && (await f_o_flex()).s_glue__note === '', o_text__page);
+    await o_page.f_click(await f_a_n__px__net([26.67, 6.67]));
+    f_check('a click on one of the net\'s words chooses nothing', !(await f_o_text__page()).b_field && (await f_o_text__page()).n_hit === 0);
+    await o_page.f_click_on('[name=b_glue]');
     o_flex = await f_o_flex();
-    f_check('the logo switched off: not on the sheet', o_flex.o_setting.b_logo === false && o_flex.s_id === 'front_sheet,front_fold_valley,front_fold_mountain,front_outline', o_flex.s_id);
-    await o_page.f_click_on('[name=b_logo]');
+    f_check('\'glue\' on the tabs switched off: no word on the sheet, nothing to print but the cut lines', o_flex.o_setting.b_glue === false && o_flex.s_glue === '' && (await f_o_text__page()).s_has_print === '', [o_flex.o_setting.b_glue, o_flex.s_glue]);
+    await o_page.f_click_on('[name=b_glue]');
+    await o_page.f_click_on('#el_text_add');
+    o_text__page = await f_o_text__page();
+    f_check('Add a text: Text, 6 mm high, black, in the net\'s middle at 124 / 50, chosen; its words marked in their field to be typed over', JSON.stringify(o_text__page.a_o_text__front) === '[{"s_text":"Text","n_mm__x":124,"n_mm__y":50,"n_mm__size":6,"n_deg":0,"s_colour":"#000000"}]' && o_text__page.s_field === 'Text|124|50|6|0|#000000'
+        && o_text__page.s_focus === 'text__s_text' && await o_page.f_v(`document.activeElement.selectionStart === 0 && document.activeElement.selectionEnd === 4`) && o_text__page.n_text__own === 1 && o_text__page.s_hit__selected === '0' && o_text__page.a_s_text.length === 9, o_text__page);
+    await o_page.f_type('Tom & <Ida>');
+    o_text__page = await f_o_text__page();
+    let a_n__text = await f_a_n__text(0);
+    let a_n__net_middle = await f_a_n__px__net([124, 50]);
+    f_check('typed over with Tom & <Ida>: the sheet shows the words as typed, their middle on 124 / 50 of the net', o_text__page.a_o_text__front[0].s_text === 'Tom & <Ida>' && o_text__page.a_s_text.at(-1) === 'Tom & <Ida>' && f_b_near(a_n__text.slice(4), a_n__net_middle, 1.5)
+        && a_n__text[2] - a_n__text[0] > 4 * (a_n__text[3] - a_n__text[1]), [o_text__page.a_o_text__front, a_n__text, a_n__net_middle]);
+    if(Deno.args[0]){ await o_page.f_screenshot(`${Deno.args[0]}/preview_text.png`); }
+    await o_page.f_drag(a_n__text.slice(4), await f_a_n__px__net([60, 70]));
+    o_text__page = await f_o_text__page();
+    f_check('dragged on the sheet: its middle goes with the pointer to 60 / 70, in hundredths of a mm, and its fields follow', f_b_near([o_text__page.a_o_text__front[0].n_mm__x, o_text__page.a_o_text__front[0].n_mm__y], [60, 70], 0.4)
+        && o_text__page.a_o_text__front[0].n_mm__x === Math.round(o_text__page.a_o_text__front[0].n_mm__x * 100) / 100 && o_text__page.s_field === `Tom & <Ida>|${o_text__page.a_o_text__front[0].n_mm__x}|${o_text__page.a_o_text__front[0].n_mm__y}|6|0|#000000`
+        && f_b_near((await f_a_n__text(0)).slice(4), await f_a_n__px__net([60, 70]), 2), [o_text__page.a_o_text__front, o_text__page.s_field]);
+    await o_page.f_fill('text__n_mm__x', 124);
+    await o_page.f_fill('text__n_mm__y', 50);
+    await o_page.f_fill('text__n_mm__size', 12);
+    await o_page.f_fill('text__n_deg', -90);
+    await o_page.f_fill('text__s_colour', '#ff00ff');
+    o_text__page = await f_o_text__page();
+    a_n__text = await f_a_n__text(0);
+    f_check('set by its fields: back to 124 / 50, 12 mm high, turned to read upwards, magenta: on the sheet higher than wide around the same middle, in that colour', JSON.stringify(o_text__page.a_o_text__front) === '[{"s_text":"Tom & <Ida>","n_mm__x":124,"n_mm__y":50,"n_mm__size":12,"n_deg":-90,"s_colour":"#ff00ff"}]'
+        && f_b_near(a_n__text.slice(4), a_n__net_middle, 2.5) && a_n__text[3] - a_n__text[1] > 3 * (a_n__text[2] - a_n__text[0])
+        && await o_page.f_v(`document.querySelector('.sheet.shown .text text[data-text]').getAttribute('fill') + ' ' + document.querySelector('.sheet.shown .text text[data-text]').getAttribute('font-size')`) === '#ff00ff 12', [o_text__page.a_o_text__front, a_n__text]);
+    await o_page.f_fill('text__n_mm__size', 0.5);
+    o_text__page = await f_o_text__page();
+    f_check('a letter height below 1 mm: said with its step, the step marked, the text as it was', (await f_o_flex()).s_status.startsWith('Text, Letter height: ') && (await f_o_flex()).s_step__bad === 'text' && o_text__page.a_o_text__front[0].n_mm__size === 12, (await f_o_flex()).s_status);
+    await o_page.f_fill('text__n_mm__size', 12);
+    await o_page.f_click_on('#el_text_add');
+    await o_page.f_type('second');
+    o_text__page = await f_o_text__page();
+    f_check('a second text: over the first in the net\'s middle, the chosen one; two to take hold of', o_text__page.a_o_text__front.length === 2 && o_text__page.a_o_text__front[1].s_text === 'second' && o_text__page.s_hit__selected === '1' && o_text__page.n_hit === 2
+        && o_text__page.s_hint === '2 texts; the chosen one:' && o_text__page.s_field === 'second|124|50|6|0|#000000', o_text__page);
+    await o_page.f_drag(await f_a_n__px__net([124, 50]), await f_a_n__px__net([180, 30]));
+    await o_page.f_click(await f_a_n__px__net([20, 90]));
+    o_text__page = await f_o_text__page();
+    f_check('the second dragged away, then a click beside both: none chosen, no fields, both still there', o_text__page.s_hit__selected === '' && !o_text__page.b_field && !o_text__page.b_remove && o_text__page.s_hint === '2 texts. Click one on the sheet to change it.'
+        && f_b_near([o_text__page.a_o_text__front[1].n_mm__x, o_text__page.a_o_text__front[1].n_mm__y], [180, 30], 0.4) && o_text__page.a_o_text__front[0].n_mm__x === 124, o_text__page);
+    // the words field has the keyboard while another text is clicked: it shows that one's words
+    await o_page.f_click(await f_a_n__px__net([180, 30]));
+    await o_page.f_click_on('[name=text__s_text]');
+    await o_page.f_click(await f_a_n__px__net([124, 50]));
+    o_text__page = await f_o_text__page();
+    f_check('a click on the first while the second\'s words are being typed: the first is chosen and its words stand in the field', o_text__page.s_hit__selected === '0' && o_text__page.s_field === 'Tom & <Ida>|124|50|12|-90|#ff00ff' && o_text__page.a_o_text__front[1].s_text === 'second', o_text__page);
+    await o_page.f_click(await f_a_n__px__net([180, 30]));
+    await o_page.f_fill('text__s_text', '');
+    o_text__page = await f_o_text__page();
+    f_check('the second\'s words deleted: said, and a square on the sheet stands for it, 7 mm with what is around it', o_text__page.s_hint === '2 texts; the chosen one has no words: a square on the sheet stands for it:'
+        && f_b_near(await o_page.f_v(`(function(){ let el = document.querySelector('.sheet.shown .screen rect.hit.selected'); return [Number(el.getAttribute('width')), Number(el.getAttribute('height'))]; })()`), [7, 7], 1e-9), o_text__page.s_hint);
+    await o_page.f_click_on('#el_text_remove');
+    o_text__page = await f_o_text__page();
+    f_check('Remove it: the first is left, none chosen', o_text__page.a_o_text__front.length === 1 && o_text__page.a_o_text__front[0].s_text === 'Tom & <Ida>' && !o_text__page.b_field && o_text__page.n_hit === 1, o_text__page);
+    for(let s_step of ['picture', 'pattern']){
+        await f_step(s_step);
+        let s_text = JSON.stringify((await f_o_text__page()).a_o_text__front);
+        await o_page.f_drag(await f_a_n__px__net([124, 50]), await f_a_n__px__net([150, 60]));
+        f_check(`step ${s_step}: a drag on the text moves nothing, and nothing of it is to take hold of`, JSON.stringify((await f_o_text__page()).a_o_text__front) === s_text && (await f_o_text__page()).n_hit === 0);
+    }
+
+    // the print of a sheet with words and no picture: the words, without the cut lines
+    await f_step('output');
+    await o_page.f_click_on('[name=b_print_guide]');
+    let f_b_pink = function(n_r, n_g, n_b){ return n_r > 200 && n_g < 60 && n_b > 200; };
+    let f_b_dark = function(n_r, n_g, n_b){ return n_r < 60 && n_g < 60 && n_b < 60; };
+    let f_b_fold = function(n_r, n_g, n_b){ return (n_r < 60 && n_g < 60 && n_b > 200) || (n_r > 200 && n_g < 60 && n_b < 60); };
+    a_o_print = await o_page.f_a_o_print();
+    let a_n__magenta = f_a_n__box(a_o_print[0], f_b_pink);
+    let a_n__glue = f_a_n__box(a_o_print[0], f_b_dark);
+    // the text: its middle at 134 / 150 of the sheet, upwards: about 9 mm wide, and long. The net's words: from the first tab's at 36.7 / 106.7 to the end tabs' at 254 / 120 and 254 / 160
+    f_check('the print, The pictures, of a net with words and no picture: one page, the text in magenta around 134 / 150 mm reading upwards, the 8 black words from the first tab to the end tabs, and no fold, no outline', a_o_print.length === 1
+        && a_n__magenta && f_b_near([(a_n__magenta[0] + a_n__magenta[2]) / 2, (a_n__magenta[1] + a_n__magenta[3]) / 2], [134, 150], 2) && a_n__magenta[3] - a_n__magenta[1] > 3 * (a_n__magenta[2] - a_n__magenta[0]) && f_b_near(a_n__magenta[2] - a_n__magenta[0], 9, 3)
+        && a_n__glue && f_b_near(a_n__glue, [33, 105, 256, 164], 2.5) && !f_a_n__box(a_o_print[0], f_b_fold), [f_a_n__round(a_n__magenta ?? []), f_a_n__round(a_n__glue ?? []), f_a_n__box(a_o_print[0], f_b_fold)]);
+    console.log(`     the text: ${f_a_n__round(a_n__magenta ?? [])}, the net's words: ${f_a_n__round(a_n__glue ?? [])}`);
+    let a_n__pdf__text = await o_page.f_a_n__download('[data-page=front][data-type=pdf]', 'flextangle_40mm_veryos.pdf');
+    let a_o_print__text = a_n__pdf__text ? await o_page.f_a_o_print__pdf(`${o_page.s_path__work}/flextangle_40mm_veryos.pdf`) : [];
+    f_check('PDF of that page: the text and the words where the print has them, within 0.2 mm, and no fold', a_o_print__text.length === 1 && f_b_near(f_a_n__box(a_o_print__text[0], f_b_pink), a_n__magenta, 0.2) && f_b_near(f_a_n__box(a_o_print__text[0], f_b_dark), a_n__glue, 0.2)
+        && !f_a_n__box(a_o_print__text[0], f_b_fold), a_o_print__text.length && [f_a_n__round(f_a_n__box(a_o_print__text[0], f_b_pink) ?? []), f_a_n__round(f_a_n__box(a_o_print__text[0], f_b_dark) ?? [])]);
+    await o_page.f_click_on('.pick label:has([value=both])');
+    a_o_print = await o_page.f_a_o_print();
+    f_check('the print, with cut lines: the text where it was, and the folds', f_b_near(f_a_n__box(a_o_print[0], f_b_pink), a_n__magenta, 0.1) && Boolean(f_a_n__box(a_o_print[0], f_b_fold)), f_a_n__round(f_a_n__box(a_o_print[0], f_b_pink) ?? []));
+    await o_page.f_click_on('.pick label:has([value=cut])');
+    a_o_print = await o_page.f_a_o_print();
+    f_check('the print, cut lines only: the folds and the outline, no text and no word on a tab', !f_a_n__box(a_o_print[0], f_b_pink) && Boolean(f_a_n__box(a_o_print[0], f_b_fold)) && f_b_near(f_a_n__box(a_o_print[0], f_b_dark), [9.775, 99.775, 258.225, 200.225], 0.12), f_a_n__round(f_a_n__box(a_o_print[0], f_b_dark) ?? []));
+    await o_page.f_click_on('.pick label:has([value=picture])');
+    await o_page.f_click_on('[name=b_print_guide]');
 
     // pictures on the net
     await f_step('picture');
@@ -1607,16 +1787,16 @@ try{
     await f_until(`document.getElementById('el_kind').textContent === 'Advent calendar'`);
     o_state = await f_o_state();
     f_check('New, Advent calendar, from a flextangle: a calendar\'s page again, both sheets to choose and to save, its settings of the first start, no picture', JSON.stringify(o_state.o_setting) === JSON.stringify(o_setting__default) && o_state.s_own === 'One window'
-        && await o_page.f_v(`[...document.querySelectorAll('#el_step button, [data-page], [data-download]')].map(function(el){ return el.textContent; }).join()`) === '1Paper,2Windows,3Picture,4Cuts,5Print and cut,Front PDF,Back PDF,Front PNG,Back PNG,Front SVG,Back SVG'
+        && await o_page.f_v(`[...document.querySelectorAll('#el_step button, [data-page], [data-download]')].map(function(el){ return el.textContent; }).join()`) === '1Paper,2Windows,3Picture,4Text,5Cuts,6Print and cut,Front PDF,Back PDF,Front PNG,Back PNG,Front SVG,Back SVG'
         && await o_page.f_v(`[...document.querySelectorAll('.sheet_choice')].every(function(el){ return !el.hidden; }) && !document.getElementById('el_sheet__back').hidden && !document.getElementById('el_net')`) && await f_n_file() === 0, o_state.o_setting);
     await o_page.f_click_on('[name=s_sheet__shown][value=back] + span');
-    f_check('its back sheet is shown again, with its lines', (await f_o_state()).s_sheet === 'back' && await o_page.f_v(`[...document.querySelectorAll('.sheet.shown .cut path')].map(function(el){ return el.id; }).join()`) === 'back_sheet,back_logo,back_outline');
+    f_check('its back sheet is shown again, with its lines', (await f_o_state()).s_sheet === 'back' && await o_page.f_v(`[...document.querySelectorAll('.sheet.shown .cut path')].map(function(el){ return el.id; }).join()`) === 'back_sheet,back_outline');
     await f_show_projects();
     await f_press('open', 'Flex');
     await f_until(`document.getElementById('el_kind').textContent === 'Flextangle' && document.querySelectorAll('#el_sheet__front defs image').length === 4 && document.getElementById('el_project_title').textContent === 'Flex'`);
     o_flex = await f_o_flex();
     f_check('the flextangle opened from a calendar\'s back sheet: its page, its one sheet, its settings and pictures as saved, no changes', o_flex.s_sheet === 'front' && o_flex.n_choice === 0 && JSON.stringify(o_flex.o_setting) === JSON.stringify(o_kept__flex.o_setting)
-        && o_flex.s_step === '1Paper,2Shape,3Picture,4Cuts,5Print and cut' && !(await f_o_project()).b_dirty && (await f_o_project()).s_title === 'Flex', [o_flex.s_sheet, o_flex.s_step, await f_o_project()]);
+        && o_flex.s_step === '1Paper,2Shape,3Picture,4Text,5Cuts,6Print and cut' && !(await f_o_project()).b_dirty && (await f_o_project()).s_title === 'Flex', [o_flex.s_sheet, o_flex.s_step, await f_o_project()]);
     await o_page.f_open('#project');
     o_flex = await f_o_flex();
     f_check('a reload keeps the flextangle and its project', o_flex.s_kind === 'Flextangle' && JSON.stringify(o_flex.o_setting) === JSON.stringify(o_kept__flex.o_setting) && (await f_o_project()).s_title === 'Flex' && await o_page.f_v(`document.querySelectorAll('#el_sheet__front defs image').length`) === 4, o_flex.s_kind);
@@ -1749,16 +1929,16 @@ try{
     await f_press_home('el_home_kind', 'Origami letter');
     await f_until(`document.getElementById('el_kind').textContent === 'Origami letter'`);
     let o_letter = await f_o_letter__page();
-    f_check('Origami letter from the home page, over a saved flextangle without changes: no question, named in the bar, step 2 is Square, the first step open, one sheet, its settings of the first start', o_letter.s_kind === 'Origami letter' && o_letter.s_step === '1Paper,2Square,3Picture,4Cuts,5Print and cut' && o_letter.s_step__open === 'paper'
+    f_check('Origami letter from the home page, over a saved flextangle without changes: no question, named in the bar, step 2 is Square, the first step open, one sheet, its settings of the first start', o_letter.s_kind === 'Origami letter' && o_letter.s_step === '1Paper,2Square,3Picture,4Text,5Cuts,6Print and cut' && o_letter.s_step__open === 'paper'
         && o_letter.s_sheet === 'front' && o_letter.n_choice === 0 && JSON.stringify(o_letter.o_setting) === JSON.stringify(f_o_setting__default('origami_letter')), o_letter);
     a_s_name__missing = await o_page.f_v(`${JSON.stringify(Object.keys(f_o_setting__default('origami_letter')))}.filter(function(s_name){ return !document.getElementById('el_panel').elements[s_name]; })`);
-    f_check('every setting of it has a field but the kind and the pictures; nothing of the flextangle is left in the page', String(a_s_name__missing) === 's_kind,a_o_picture__front,a_o_picture__back'
-        && await o_page.f_v(`!document.getElementById('el_net_size') && !document.getElementById('el_panel').elements.n_mm__base`), a_s_name__missing);
+    f_check('every setting of it has a field but the kind, the pictures and the texts; nothing of the flextangle is left in the page, its words neither', String(a_s_name__missing) === 's_kind,a_o_picture__front,a_o_picture__back,a_o_text__front,a_o_text__back'
+        && await o_page.f_v(`!document.getElementById('el_net_size') && !document.getElementById('el_panel').elements.n_mm__base && !document.getElementById('el_panel').elements.b_glue && !document.querySelector('.sheet .text text') && document.querySelector('[data-slot=text]').innerHTML === ''`), a_s_name__missing);
     f_check('step Paper: the square\'s size, and what its place leaves', o_letter.s_size === 'Size 190 × 190 mm, the square\'s side: step 2, Square.' && o_letter.s_place === 'That leaves 97 mm to the sheet\'s right edge and 10 mm to its top.' && o_letter.s_status === '', [o_letter.s_size, o_letter.s_place, o_letter.s_status]);
-    f_check('the sheet shows the square: the paper\'s corners, folds, logo, the outline last, 190 × 190 mm, 10 from the sheet\'s left and bottom', o_letter.s_id === 'front_sheet,front_fold,front_logo,front_outline'
+    f_check('the sheet shows the square: the paper\'s corners, folds, no logo, the outline last, 190 × 190 mm, 10 from the sheet\'s left and bottom', o_letter.s_id === 'front_sheet,front_fold,front_outline'
         && f_b_near(f_a_n__outline(o_letter), [10, 10, 190, 190], 0.5), [o_letter.s_id, f_a_n__round(f_a_n__outline(o_letter))]);
     f_check('Line colours: 5 kinds of line', await o_page.f_v(`document.querySelectorAll('#el_legend li').length`) === 5);
-    for(let s_step of ['pattern', 'picture', 'cut', 'output', 'paper']){
+    for(let s_step of ['pattern', 'picture', 'text', 'cut', 'output', 'paper']){
         await f_step(s_step);
         o_letter = await f_o_letter__page();
         f_check(`origami letter, step ${s_step}: its settings alone, nothing to scroll sideways`, o_letter.s_step__open === s_step && o_letter.a_n__panel_scroll[0] <= o_letter.a_n__panel_scroll[1] && o_letter.a_n__window[2] <= o_letter.a_n__window[0] && o_letter.a_n__window[3] <= o_letter.a_n__window[1], o_letter.a_n__window);
@@ -1775,11 +1955,24 @@ try{
         && o_letter.s_d__fold === f_s_svg({ ...o_letter.o_setting, b_sheet_dot: false }, 'front').match(/id="front_fold"[^>]* d="([^"]*)"/)[1], [o_letter.o_setting.b_middle_cross, o_letter.s_d__fold.split('M').length - 1]);
     await o_page.f_click_on('[name=b_middle_cross]');
     f_check('the cross switched off again', (await f_o_letter__page()).s_d__fold.split('M').length - 1 === 240 && (await f_o_letter__page()).o_setting.b_middle_cross === false);
+    // each logo's box in the top left corner square, in the square's mm: its longer side 12, 4 from the top edge and from the diagonal
+    for(let [s_logo, n_x, n_y] of [['veryos', 12, 8.54], ['tracetrove', 7.56, 12], ['polyprints', 9.45, 12]]){
+        await o_page.f_fill('s_logo', s_logo);
+        o_letter = await f_o_letter__page();
+        let a_n__logo = await o_page.f_v(`(function(){ let o = document.querySelector('.sheet.shown #front_logo').getBoundingClientRect(); let o_square = document.querySelector('.sheet.shown #front_outline').getBoundingClientRect(); return [o.left - o_square.left, o.top - o_square.top, o.right - o_square.left, o.bottom - o_square.top]; })()`);
+        let n_px__per_mm = (o_letter.a_n__sheet[2] - o_letter.a_n__sheet[0]) / 297;
+        let n_left = 4 * (1 + Math.SQRT2) + n_y;
+        f_check(`Logo in a corner, ${s_logo}: dotted in the top left corner square, ${n_x} × ${n_y} mm, as the module has it`, o_letter.o_setting.s_logo === s_logo && o_letter.s_id === 'front_sheet,front_fold,front_logo,front_outline' && o_letter.s_fold === ''
+            && f_b_near(a_n__logo.map(function(n){ return n / n_px__per_mm; }), [n_left, 4, n_left + n_x, 4 + n_y], 0.3)
+            && await o_page.f_v(`document.querySelector('.sheet.shown #front_logo').getAttribute('d')`) === f_s_svg({ ...o_letter.o_setting, b_sheet_dot: false }, 'front').match(/id="front_logo"[^>]* d="([^"]*)"/)[1], [o_letter.s_id, a_n__logo.map(function(n){ return +(n / n_px__per_mm).toFixed(2); })]);
+    }
+    await o_page.f_fill('s_logo', 'veryos');
     await o_page.f_fill('n_mm__square', 90);
     o_letter = await f_o_letter__page();
     f_check('side 90: the square 90 × 90 on the sheet; the corner square too small for the logo, said, and it is left out', f_b_near(f_a_n__outline(o_letter), [10, 10, 90, 90], 0.5) && o_letter.s_letter === 'Folded, the letter is 30 × 30 mm, as large as the middle square.'
         && o_letter.s_fold === 'The corner square is too small for the logo: left out.' && o_letter.s_id === 'front_sheet,front_fold,front_outline', [f_a_n__round(f_a_n__outline(o_letter)), o_letter.s_fold, o_letter.s_id]);
     await o_page.f_fill('n_mm__square', 190);
+    await o_page.f_fill('s_logo', 'none');
     await f_step('cut');
     await o_page.f_fill('n_mm__dash', 1);
     await o_page.f_fill('n_mm__gap', 4);
@@ -1794,18 +1987,31 @@ try{
     f_check('step Print and cut: PDF, PNG and SVG; the SVG, origami_letter_190mm_veryos.svg, is the file the module makes of the first start\'s settings, the sheet\'s size', o_letter.s_button === 'PDF,PNG,SVG'
         && s_svg__letter === f_s_svg(f_o_setting__default('origami_letter'), 'front') && s_svg__letter.includes('width="297mm" height="210mm"') && s_svg__letter.includes('<title>VeryOS origami letter</title>'), [o_letter.s_button, s_svg__letter.slice(0, 200)]);
 
-    // what a browser kept before there were kinds of pattern: a calendar, its lines 0.2 wide
+    // what a browser kept before there were kinds of pattern, texts and a choice of logos:
+    // a calendar, its lines 0.2 wide, without a text, its logo the VeryOS logo, on
     await o_page.f_v(`(function(){
         let o = ${JSON.stringify({ ...o_setting__default, n_window: 7 })};
         delete o.s_kind;
         delete o.n_mm__line;
+        delete o.a_o_text__front;
+        delete o.a_o_text__back;
+        delete o.s_logo;
+        o.b_logo = true;
         localStorage.setItem('paper_advent_calendar', JSON.stringify(o));
         localStorage.setItem('paper_advent_calendar__page', JSON.stringify({ s_step: 'window', s_sheet__shown: 'back', s_name__project: null }));
     })()`);
     await o_page.f_open('#project');
     o_state = await f_o_state();
-    f_check('settings kept before there were kinds: a calendar with what they had, lines 0.2 wide, the sheet that was shown; the step that is gone gives way to the first', JSON.stringify(o_state.o_setting) === JSON.stringify({ ...o_setting__default, n_window: 7 })
-        && await o_page.f_v(`document.getElementById('el_kind').textContent`) === 'Advent calendar' && o_state.s_sheet === 'back' && o_state.s_step__open === 'paper', [o_state.o_setting.s_kind, o_state.o_setting.n_mm__line, o_state.s_sheet, o_state.s_step__open]);
+    f_check('settings kept before there were kinds, texts and a choice of logos: a calendar with what they had, lines 0.2 wide, no text, the logo that was on is the VeryOS logo, on the sheet that was shown; the step that is gone gives way to the first', JSON.stringify(o_state.o_setting) === JSON.stringify({ ...o_setting__default, n_window: 7, s_logo: 'veryos' })
+        && await o_page.f_v(`document.getElementById('el_kind').textContent`) === 'Advent calendar' && o_state.s_sheet === 'back' && o_state.s_step__open === 'paper' && await o_page.f_v(`Boolean(document.querySelector('.sheet.shown #back_logo')) && document.getElementById('el_panel').elements.s_logo.value === 'veryos'`), [o_state.o_setting, o_state.s_sheet, o_state.s_step__open]);
+    await o_page.f_v(`(function(){
+        let o = JSON.parse(localStorage.getItem('paper_advent_calendar'));
+        delete o.s_logo;
+        o.b_logo = false;
+        localStorage.setItem('paper_advent_calendar', JSON.stringify(o));
+    })()`);
+    await o_page.f_open('#project');
+    f_check('kept with the logo switched off: no logo', (await f_o_state()).o_setting.s_logo === 'none' && !('b_logo' in (await f_o_state()).o_setting) && await o_page.f_v(`!document.querySelector('#back_logo')`), (await f_o_state()).o_setting.s_logo);
 
     // the two saves the server was to refuse stand in Chrome's log as requests that failed
     f_check('nothing went wrong in the page but those two', o_page.a_s_error.length === 2 && o_page.a_s_error.every(function(s){ return /^Failed to load resource: the server responded with a status of (400|409) /.test(s); }), o_page.a_s_error);

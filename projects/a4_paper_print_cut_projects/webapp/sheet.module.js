@@ -10,6 +10,7 @@
 
 import { f_o_line, f_a_n__start, f_a_n__end, f_s_n, f_s_d, f_a_n__box } from './path.module.js';
 import { f_s_picture } from './picture.module.js';
+import { f_s_text } from './text.module.js';
 import { f_o_kind } from './kind.module.js';
 
 // What every project has, whatever its kind; the kind's own settings come to these.
@@ -32,8 +33,12 @@ let o_setting__default = {
     // a sheet's pictures, see picture.module.js, the last one on top
     a_o_picture__front: [],
     a_o_picture__back: [],
-    // what a print shows where a sheet has a picture: 'picture', 'both' with the cut
-    // lines on it, 'cut' the lines alone; a sheet without one shows its cut lines
+    // a sheet's texts, see text.module.js, printed over its pictures
+    a_o_text__front: [],
+    a_o_text__back: [],
+    // what a print shows where a sheet has a picture or a text: 'picture' those, 'both'
+    // with the cut lines on them, 'cut' the lines alone; a sheet with neither shows its
+    // cut lines
     s_print: 'picture',
     // how far the picture is printed beyond the pattern's box
     n_mm__bleed: 2,
@@ -224,6 +229,16 @@ let f_s_picture__sheet = function(o_setting, s_sheet, o_s_href, n_idx__only = nu
         + `<g clip-path="url(#${s_sheet}_clip)"><g transform="translate(${f_s_n(n_x)} ${f_s_n(n_y)})">`
         + `${a_o_picture.map(function(o_picture, n_idx){ return f_s_picture(o_picture, `#${s_sheet}_file_${o_picture.s_file}`, true, `${s_sheet}_look_${n_idx}`); }).join('')}</g></g>`;
 };
+// A sheet's texts as SVG in the sheet's mm, to lie over its pictures: the words its
+// kind of pattern writes itself, a flextangle's 'glue', then the project's own in their
+// order, each with its place among them as data-text. Empty without a text.
+let f_s_text__sheet = function(o_setting, s_sheet){
+    let a_s = (f_o_kind(o_setting.s_kind).f_a_o_text?.(o_setting, s_sheet) ?? []).map(function(o_text){ return f_s_text(o_text); })
+        .concat(o_setting[`a_o_text__${s_sheet}`].map(function(o_text, n_idx){ return f_s_text(o_text, ` data-text="${n_idx}"`); }));
+    if(!a_s.length){ return ''; }
+    let [n_x, n_y] = f_a_n__pattern(o_setting);
+    return `<g transform="translate(${f_s_n(n_x)} ${f_s_n(n_y)})">${a_s.join('')}</g>`;
+};
 // A sheet's lines as SVG in the sheet's mm: the guides, crop marks and ruler line with
 // its length and, where the pattern has two sheets, the sheet's name written beside
 // it, and the cutting file's lines at the pattern's place; without b_cut the guides alone.
@@ -248,8 +263,8 @@ let f_s_line__sheet = function(o_setting, s_sheet, b_cut = true){
 // of paper, white, with what a print shows of it by the settings, shifted as the print
 // is. o_s_href: the pictures' files as addresses that hold them, by the files' names.
 let f_s_svg__page = function(o_setting, s_sheet, o_s_href, n_px__per_mm){
-    let s_picture = f_s_picture__sheet(o_setting, s_sheet, o_s_href);
-    // a sheet without a picture shows its cut lines whatever is chosen
+    let s_picture = f_s_picture__sheet(o_setting, s_sheet, o_s_href) + f_s_text__sheet(o_setting, s_sheet);
+    // a sheet with neither picture nor text shows its cut lines whatever is chosen
     let b_cut = o_setting.s_print !== 'picture' || !s_picture;
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(o_setting.n_mm__sheet_x * n_px__per_mm)}" height="${Math.round(o_setting.n_mm__sheet_y * n_px__per_mm)}"`
         + ` viewBox="0 0 ${o_setting.n_mm__sheet_x} ${o_setting.n_mm__sheet_y}" preserveAspectRatio="none">`
@@ -262,5 +277,5 @@ export {
     o_setting__default, f_o_setting__default, n_mm__crop, n_mm__crop_gap,
     f_a_n__size__pattern, f_a_n__sheet, f_a_n__pattern, f_a_n__distance, f_a_n__bleed,
     f_a_o_line, f_a_s_path, f_a_n__box__file, f_s_svg, f_a_a_a_n__crop, f_o_ruler,
-    f_a_s_problem, f_a_a_n__anchor, f_a_a_n__spot, f_s_picture__sheet, f_s_line__sheet, f_s_svg__page
+    f_a_s_problem, f_a_a_n__anchor, f_a_a_n__spot, f_s_picture__sheet, f_s_text__sheet, f_s_line__sheet, f_s_svg__page
 };
