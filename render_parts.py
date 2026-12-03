@@ -101,6 +101,7 @@ PROJECTS = {
     "RGBW_pucklight_lantern3": [
         ("RGBW_pucklight_lantern3V8_simple.scad", "assembly frame roof screwin clickbase window")],
     "ring_sizer2": [("ring_sizer2.scad", [("sizer", "Disk with the measuring rings")])],
+    "roundpurse": [("roundpurse_veryos_V1.scad", "assembly open print box lid")],
     "veryos_logo_cube": [("V2/veryos_logo_cubeV2.scad", [
         ("cube", "Logo from the front and from the side")])],
     "video_light_softbox": [("video_light_softbox_veryos_V12.scad",
