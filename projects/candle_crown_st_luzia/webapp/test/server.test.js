@@ -1,6 +1,7 @@
 // Copyright (C) [Jonas Immanuel Frey] - Licensed under GPL
-// The server on a port of its own, with the OpenSCAD it finds (or $OPENSCAD): the
-// script's settings, the crown's parts in their filaments, and requests it refuses.
+// The server on a port of its own, with the OpenSCAD it finds (or $OPENSCAD) and a
+// folder of its own for saved crowns: the script's settings, the crown's parts in their
+// filaments, saving, and requests it refuses.
 import { assertEquals, assert } from './check.js';
 import { f_o_mesh__from_stl } from '../export.module.js';
 
@@ -26,9 +27,17 @@ let f_o_mesh = function(s_stl){
     return f_o_mesh__from_stl(Uint8Array.from(atob(s_stl), function(s){ return s.charCodeAt(0); }).buffer);
 };
 
-Deno.test({ name: 'server renders the crown\'s parts', sanitizeResources: false, sanitizeOps: false, fn: async function(){
+let f_o_send = async function(s_method, s_name, o_body, o_header = {}){
+    let o_response = await fetch(`${s_url}/api/project/${encodeURIComponent(s_name)}`, {
+        method: s_method, headers: o_header, body: o_body === undefined ? undefined : JSON.stringify(o_body)
+    });
+    return { n_status: o_response.status, o: o_response.status === 204 ? null : await o_response.json() };
+};
+
+Deno.test({ name: 'server renders the crown\'s parts and keeps saved crowns', sanitizeResources: false, sanitizeOps: false, fn: async function(){
+    let s_path__saved = await Deno.makeTempDir();
     let o_process = new Deno.Command(Deno.execPath(), {
-        args: ['run', '--allow-all', new URL('../serve.js', import.meta.url).pathname, String(n_port)],
+        args: ['run', '--allow-all', new URL('../serve.js', import.meta.url).pathname, String(n_port), s_path__saved],
         stdout: 'piped', stderr: 'inherit'
     }).spawn();
     try{
@@ -69,8 +78,39 @@ Deno.test({ name: 'server renders the crown\'s parts', sanitizeResources: false,
         assertEquals((await f_o_post({ o_setting: {}, s_part: 'band; import("x")', s_material: 'pla' })).n_status, 400);
         // nothing outside this folder
         assertEquals((await fetch(`${s_url}/%2e%2e%2fdeno.json`)).status, 404);
+
+        // saved crowns: new, listed, again, read, deleted
+        let o_crown = { s_printer: 'single', b_tpu: true, b_nest: false, o_setting: { head_circumference: 540, candle_count: 5, front: 'candle' } };
+        assertEquals((await f_o_send('GET', '')).n_status, 400);
+        let o_new = await f_o_send('POST', 'Anna 2026', o_crown);
+        assertEquals(o_new.n_status, 201);
+        assertEquals(o_new.o.o_setting, o_crown.o_setting);
+        assertEquals((await f_o_send('POST', 'Anna 2026', o_crown)).n_status, 409, 'a name that is taken');
+        let s_file = await Deno.readTextFile(`${s_path__saved}/Anna 2026.json`);
+        assert(s_file.endsWith('}\n') && JSON.parse(s_file).s_printer === 'single', 'the file');
+        let a_o_list = await (await fetch(`${s_url}/api/project`)).json();
+        assertEquals(a_o_list.map(function(o){ return o.s_name; }), ['Anna 2026']);
+        let o_again = await f_o_send('PUT', 'Anna 2026', { ...o_crown, o_setting: { ...o_crown.o_setting, candle_count: 9 } });
+        assertEquals(o_again.n_status, 200);
+        assertEquals((await f_o_send('GET', 'Anna 2026')).o.o_setting.candle_count, 9);
+        // the same crown, the same bytes
+        await f_o_send('PUT', 'Anna 2026', o_again.o);
+        let s_file__twice = await Deno.readTextFile(`${s_path__saved}/Anna 2026.json`);
+        await f_o_send('PUT', 'Anna 2026', { ...o_again.o, s_name: undefined });
+        assertEquals(await Deno.readTextFile(`${s_path__saved}/Anna 2026.json`), s_file__twice);
+        // refused: a value out of range, a setting the page sets, no printer, bad names, another site
+        assertEquals((await f_o_send('PUT', 'Anna 2026', { ...o_crown, o_setting: { candle_count: 99 } })).n_status, 400);
+        assertEquals((await f_o_send('PUT', 'Anna 2026', { ...o_crown, o_setting: { liner: 'none' } })).n_status, 400);
+        assertEquals((await f_o_send('POST', 'Ben', { o_setting: {} })).n_status, 400);
+        assertEquals((await f_o_send('POST', '../x', o_crown)).n_status, 400);
+        assertEquals((await f_o_send('POST', 'nul', o_crown)).n_status, 400);
+        assertEquals((await f_o_send('DELETE', 'Anna 2026', undefined, { origin: 'http://evil.example' })).n_status, 403);
+        assertEquals((await f_o_send('DELETE', 'Anna 2026')).n_status, 204);
+        assertEquals((await f_o_send('GET', 'Anna 2026')).n_status, 404);
+        assertEquals([...Deno.readDirSync(s_path__saved)].length, 0, 'nothing left');
     } finally{
         o_process.kill();
         await o_process.status;
+        await Deno.remove(s_path__saved, { recursive: true });
     }
 } });

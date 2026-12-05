@@ -7,17 +7,29 @@
 // POST /api/mesh { o_setting, s_part, s_material }
 //                                  one part in one material: binary STL in base64 and the
 //                                  script's echo lines
+// GET  /api/project                the saved crowns, each with its name
+// GET, POST, PUT, DELETE /api/project/<name>
+//                                  read one, save a new one, save it again, delete it
+// A saved crown is project/<name>.json: the settings, the printer and the liner switch,
+// as in the paper print and cut app, for git to track or not.
 // OpenSCAD: $OPENSCAD, else the nightly AppImage in the repo's .gitignored/tools (fast,
 // Manifold), else openscad on the PATH. Taken from projects/scad_to_3mf_webapp.
-// Takes an optional port: deno task start 8785
+// Takes an optional port and folder for the saved crowns: deno task start 8785 /tmp/saved
 
 import { join, resolve } from 'node:path';
-import { f_a_o_group__from_scad, f_a_s_material, f_a_s_define, f_o_setting__by_name } from './setting.module.js';
+import { f_a_o_group__from_scad, f_a_s_material, f_a_s_define, f_o_setting__by_name, f_o_checked } from './setting.module.js';
 
 let n_port = Number(Deno.args[0] ?? 8784);
 let s_path__root = resolve(decodeURI(new URL('.', import.meta.url).pathname));
 let s_path__project = resolve(s_path__root, '..');
 let s_path__render = join(s_path__root, '.render');
+let s_path__saved = resolve(Deno.args[1] ?? join(s_path__root, 'project'));
+// A saved crown's name is its file's name, so it must not be able to leave project/.
+let o_regex__name = /^[\p{L}\p{N}_](?:[\p{L}\p{N} _-]{0,62}[\p{L}\p{N}_-])?$/u;
+// Names Windows keeps for its devices, with any ending: no new crown gets one.
+let o_regex__name__windows = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$/iu;
+let a_s_printer = ['toolchanger', 'single'];
+let n_scl__body_max = 100000;
 let n_cnt__render_max = 4;
 let n_cnt__cache_max = 300;
 let n_ms__timeout = 300000;
@@ -76,6 +88,7 @@ let f_s_script = async function(){
 
 let o_openscad = await f_o_openscad();
 await Deno.mkdir(s_path__render, { recursive: true });
+await Deno.mkdir(s_path__saved, { recursive: true });
 
 // At most n_cnt__render_max OpenSCAD runs at a time, the others wait.
 let n_cnt__running = 0;
@@ -155,10 +168,105 @@ let f_o_response__file = async function(s_path__url){
     }
 };
 
-let f_o_request_error = function(s_message){
+let f_o_request_error = function(s_message, n_status = 400){
     let o_error = new Error(s_message);
-    o_error.n_status = 400;
+    o_error.n_status = n_status;
     return o_error;
+};
+
+let f_s_path__saved = function(s_name){
+    return join(s_path__saved, `${s_name}.json`);
+};
+
+// The crown a request brings, checked against the script's settings, its keys in a
+// fixed order: the same crown makes the same bytes, so saving it again leaves git clean.
+let f_o_crown__sent = async function(o_request){
+    let s_body = await o_request.text();
+    if(s_body.length > n_scl__body_max){ throw f_o_request_error('That is too much data for one crown.', 413); }
+    let o_body = null;
+    try{ o_body = JSON.parse(s_body); } catch(o_error){ throw f_o_request_error('Expected JSON.'); }
+    if(o_body === null || typeof o_body !== 'object' || !o_body.o_setting || typeof o_body.o_setting !== 'object' || Array.isArray(o_body.o_setting)){
+        throw f_o_request_error('The settings are missing.');
+    }
+    if(!a_s_printer.includes(o_body.s_printer) || typeof o_body.b_tpu !== 'boolean' || typeof o_body.b_nest !== 'boolean'){
+        throw f_o_request_error('Printer, liner or plate choice is missing.');
+    }
+    let s_script = await f_s_script();
+    let o_setting__by_name = f_o_setting__by_name(f_a_o_group__from_scad(await Deno.readTextFile(join(s_path__project, s_script))));
+    let o_setting = {};
+    for(let [s_name, v] of Object.entries(o_body.o_setting)){
+        if(!o_setting__by_name[s_name] || ['part', 'material', 'liner'].includes(s_name)){ throw f_o_request_error(`${s_script} has no setting ${s_name} to save.`); }
+        let o_checked = f_o_checked(o_setting__by_name[s_name], v);
+        if(o_checked.s_error){ throw f_o_request_error(o_checked.s_error); }
+        o_setting[s_name] = v;
+    }
+    return { s_script, s_printer: o_body.s_printer, b_tpu: o_body.b_tpu, b_nest: o_body.b_nest, o_setting };
+};
+
+let f_o_crown__saved = async function(s_name){
+    return { s_name, ...JSON.parse(await Deno.readTextFile(f_s_path__saved(s_name))) };
+};
+
+let f_write_crown = async function(s_name, o_crown){
+    let s_path = f_s_path__saved(s_name);
+    await Deno.writeTextFile(`${s_path}.tmp`, JSON.stringify(o_crown, null, 2) + '\n');
+    await Deno.rename(`${s_path}.tmp`, s_path);
+};
+
+// This server writes and deletes here, so other sites must not be able to use it from
+// your browser.
+let f_b_from_this_app = function(o_request){
+    let s_host = o_request.headers.get('host');
+    if(s_host !== `127.0.0.1:${n_port}` && s_host !== `localhost:${n_port}`){ return false; }
+    let s_origin = o_request.headers.get('origin');
+    return !s_origin || s_origin === `http://${s_host}`;
+};
+
+let f_o_response__saved = async function(o_request, s_path__url){
+    if(!f_b_from_this_app(o_request)){ throw f_o_request_error('Only the app itself can use this.', 403); }
+    if(s_path__url === '/api/project'){
+        if(o_request.method !== 'GET'){ throw f_o_request_error('Use GET.', 405); }
+        let a_o = [];
+        for await(let o_entry of Deno.readDir(s_path__saved)){
+            if(!o_entry.isFile || !o_entry.name.endsWith('.json') || !o_regex__name.test(o_entry.name.slice(0, -5))){ continue; }
+            try{
+                a_o.push(await f_o_crown__saved(o_entry.name.slice(0, -5)));
+            } catch(o_error){
+                // a file that is no JSON is no crown
+                if(!(o_error instanceof SyntaxError)){ throw o_error; }
+            }
+        }
+        return f_o_response__json(a_o.sort(function(o_a, o_b){ return o_a.s_name.localeCompare(o_b.s_name); }));
+    }
+    let s_name;
+    try{ s_name = decodeURIComponent(s_path__url.slice('/api/project/'.length)); } catch(o_error){ throw f_o_request_error('That is no name.'); }
+    if(!o_regex__name.test(s_name)){ throw f_o_request_error(`“${s_name}” is not a valid name: use letters, digits, spaces, _ and -, 64 at most.`); }
+    let s_path = f_s_path__saved(s_name);
+    if(o_request.method === 'POST'){
+        if(o_regex__name__windows.test(s_name)){ throw f_o_request_error(`“${s_name}” is a name Windows keeps for a device: choose another.`); }
+        let o_crown = await f_o_crown__sent(o_request);
+        try{
+            await (await Deno.open(s_path, { write: true, createNew: true })).close();
+        } catch(o_error){
+            if(o_error instanceof Deno.errors.AlreadyExists){ throw f_o_request_error(`A crown “${s_name}” is saved already: choose another name.`, 409); }
+            throw o_error;
+        }
+        await f_write_crown(s_name, o_crown);
+        return f_o_response__json({ s_name, ...o_crown }, 201);
+    }
+    let b_there = await Deno.stat(s_path).then(function(o){ return o.isFile; }, function(){ return false; });
+    if(!b_there){ throw f_o_request_error(`The crown “${s_name}” is not saved any more.`, 404); }
+    if(o_request.method === 'GET'){ return f_o_response__json(await f_o_crown__saved(s_name)); }
+    if(o_request.method === 'PUT'){
+        let o_crown = await f_o_crown__sent(o_request);
+        await f_write_crown(s_name, o_crown);
+        return f_o_response__json({ s_name, ...o_crown });
+    }
+    if(o_request.method === 'DELETE'){
+        await Deno.remove(s_path);
+        return new Response(null, { status: 204 });
+    }
+    throw f_o_request_error('Use GET, POST, PUT or DELETE.', 405);
 };
 
 Deno.serve({ hostname: '127.0.0.1', port: n_port, onListen: function(){
@@ -166,6 +274,9 @@ Deno.serve({ hostname: '127.0.0.1', port: n_port, onListen: function(){
 } }, async function(o_request){
     let o_url = new URL(o_request.url);
     try{
+        if(o_url.pathname === '/api/project' || o_url.pathname.startsWith('/api/project/')){
+            return await f_o_response__saved(o_request, o_url.pathname);
+        }
         if(o_url.pathname === '/api/setting' && o_request.method === 'GET'){
             let s_script = await f_s_script();
             let a_o_group = f_a_o_group__from_scad(await Deno.readTextFile(join(s_path__project, s_script)));

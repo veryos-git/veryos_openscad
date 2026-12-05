@@ -14,8 +14,29 @@ A crown of candles for St. Lucia's day, made to measure from three head measurem
 | 2 | http://127.0.0.1:8784/ |
 | 3 | Head: circumference, length, width; Candles; Crown; Print: printer and liner |
 | 4 | Download 3MF, open it in the slicer with a printer of the bed chosen in the app; or STL (zip) |
+| 5 | `Project` in the bar: save the crown under a name, open or delete a saved one |
 
 `deno task test` runs the tests (7). OpenSCAD: `$OPENSCAD`, else `.gitignored/tools/OpenSCAD-nightly.AppImage` (Manifold), else `openscad`.
+
+## Projects
+
+A project is one crown: every setting on the page, the printer, the TPU switch and where candles and flames go.
+
+| In the `Project` panel | Does |
+|---|---|
+| name, `Save`, Enter, Ctrl + S anywhere | saves what is on screen: the open project again, or a new one under a new name; a name that is taken is refused |
+| dot on `Project` | unsaved changes |
+| `New project` | the script's defaults; printer and TPU switch stay |
+| a saved project | opens it; under its name circumference, candles, printer, and the script version if it was saved with another one |
+| `×`, `Delete` | deletes it; the open one stays on screen, not saved |
+| with unsaved changes | `New project` and opening another ask first: `Save first`, `Discard`, `Cancel` |
+
+| Kept | Where |
+|---|---|
+| a project | `webapp/project/<name>.json`, written the same way each time (git sees no change when nothing changed); not in git unless added |
+| names | letters, digits, spaces, `_` and `-`, 64 at most; no Windows device names (`CON`, `NUL`, …) |
+| settings a newer script no longer has | left out when opening, the panel says which |
+| what is on screen | in the browser too, with the open project's name and its unsaved changes: a reload shows the same |
 
 ## Parts
 
@@ -90,7 +111,8 @@ A band too wide for the bed is turned 45° (a head of 640 needs it on the 256 be
 | meshes (band in all three liner modes, liner, candle, flame) | closed, one body, no triangles without area, Manifold; band volume as OpenSCAD 2021.01 (64377.5) |
 | edge settings (head 480 / 640, 16 candles, band 16 / 60, fins 4 / 20, front candle) | closed meshes; asserts for a too thin candle wall and touching sockets |
 | webapp in headless Chrome | head view lit and unlit, plates for both printers, 3MF and STL zip downloaded and read back |
-| tests | 7: head = ellipsoid above the line, head mesh, band turning, nesting, STL, the script's settings, server |
+| tests | 7: head = ellipsoid above the line, head mesh, band turning, nesting, STL, the script's settings, server with saving in a folder of its own |
+| projects in headless Chrome | save, dot after a change, reload keeps name and changes, `New project` asks, `Discard`, open restores, delete |
 
 ## Open
 
@@ -106,6 +128,6 @@ A band too wide for the bed is turned 45° (a head of 640 needs it on the 256 be
 | File | What |
 |---|---|
 | `candle_crown_st_luzia_veryos_V1.scad` | the generator, standalone; `part`: assembly, band, liner, candle, flame; `material`: all, pla, tpu, pla_white, pla_clear |
-| `webapp/` | the app; `deno.json` its tasks |
+| `webapp/` | the app; `webapp/project/` the saved projects; `deno.json` its tasks |
 | `rendered_parts/` | every part under its name |
 | `readme_hgc.md` | the goal |

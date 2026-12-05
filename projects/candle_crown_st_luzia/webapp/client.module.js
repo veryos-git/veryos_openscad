@@ -57,7 +57,19 @@ let o_state = {
     o_head: null,
     s_key__head: '',
     o_result: null,
-    b_framed: false
+    b_framed: false,
+    // the open saved crown's name, '' for none, and the crown as it was saved or started,
+    // to tell unsaved changes
+    s_project: '',
+    s_project__saved: '',
+    s_name__field: '',
+    a_o_project: [],
+    b_panel: false,
+    // an action that waits for an answer about unsaved changes, a crown to delete
+    f_after_ask: null,
+    s_delete: '',
+    s_panel_message: '',
+    b_panel_error: false
 };
 
 let f_storage = function(v){
@@ -69,11 +81,14 @@ let f_storage = function(v){
     }
 };
 
+// What is on screen, kept in the browser; a reload shows the same.
 let f_save = function(){
     f_storage({
         o_v__by_name: o_state.o_v__by_name, s_printer: o_state.s_printer, b_tpu: o_state.b_tpu, b_nest: o_state.b_nest,
-        s_step: o_state.s_step, s_view: o_state.s_view, b_lit: o_state.b_lit
+        s_step: o_state.s_step, s_view: o_state.s_view, b_lit: o_state.b_lit,
+        s_project: o_state.s_project, s_project__saved: o_state.s_project__saved
     });
+    f_render_project_button();
 };
 
 let f_a_n__colour = function(s_colour){
@@ -115,6 +130,8 @@ let el_status = el('div', { className: 'status' });
 let el_download__3mf = el('button', { textContent: 'Download 3MF', disabled: true, title: 'Every piece on its plate, each part on its filament' });
 let el_download__stl = el('button', { className: 'second', textContent: 'STL (zip)', disabled: true, title: 'One STL per part and filament, as each prints' });
 let el_reset = el('button', { className: 'quiet', textContent: 'Defaults', title: 'Every setting back to the script\'s default' });
+let el_project = el('button', { className: 'quiet project', title: 'Save this crown, open a saved one (Ctrl + S saves)' });
+let el_panel = el('div', { className: 'panel' });
 let el_nav = el('nav', { className: 'steps' });
 let el_step = el('div', { className: 'step' });
 let el_next = el('div', { className: 'next' });
@@ -773,6 +790,225 @@ el_reset.addEventListener('click', function(){
     f_schedule();
 });
 
+// ---- saved crowns ----
+
+let o_regex__name = /^[\p{L}\p{N}_](?:[\p{L}\p{N} _-]{0,62}[\p{L}\p{N}_-])?$/u;
+
+// The crown on screen as it is saved: every setting the page shows, the printer, the
+// liner switch and where candles and flames go.
+let f_o_crown = function(){
+    let o_setting = {};
+    for(let o_group of o_state.a_o_group){
+        for(let o_one of o_group.a_o_setting){
+            if(!o_s_hidden.has(o_one.s_name)){ o_setting[o_one.s_name] = o_state.o_v__by_name[o_one.s_name]; }
+        }
+    }
+    return { s_printer: o_state.s_printer, b_tpu: o_state.b_tpu, b_nest: o_state.b_nest, o_setting };
+};
+
+let f_b_changed = function(){
+    return JSON.stringify(f_o_crown()) !== o_state.s_project__saved;
+};
+
+let f_set_panel_message = function(s, b_error = false){
+    o_state.s_panel_message = s;
+    o_state.b_panel_error = b_error;
+};
+
+let f_render_project_button = function(){
+    let b_changed = f_b_changed();
+    el_project.replaceChildren(
+        el('span', { textContent: o_state.s_project ? `Project: ${o_state.s_project}` : 'Project: not saved' }),
+        b_changed ? el('i', { className: 'dot', title: 'Unsaved changes' }) : ''
+    );
+};
+
+let f_load_projects = async function(){
+    let o_response = await fetch('/api/project');
+    let o_body = await o_response.json();
+    if(!o_response.ok){ throw new Error(o_body.s_message); }
+    o_state.a_o_project = o_body;
+};
+
+// Saves what is on screen under s_name: the open crown again, or a new one.
+let f_save_project = async function(s_name){
+    s_name = s_name.trim();
+    if(!o_regex__name.test(s_name)){
+        f_set_panel_message('A name of letters, digits, spaces, _ and -, 64 at most.', true);
+        f_render_panel();
+        return false;
+    }
+    let o_crown = f_o_crown();
+    let b_again = s_name === o_state.s_project;
+    let o_response = await fetch(`/api/project/${encodeURIComponent(s_name)}`, {
+        method: b_again ? 'PUT' : 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(o_crown)
+    });
+    let o_body = o_response.status === 204 ? {} : await o_response.json();
+    if(!o_response.ok){
+        f_set_panel_message(o_body.s_message, true);
+        f_render_panel();
+        return false;
+    }
+    o_state.s_project = s_name;
+    o_state.s_name__field = s_name;
+    o_state.s_project__saved = JSON.stringify(o_crown);
+    f_set_panel_message('');
+    f_save();
+    await f_load_projects().catch(function(){});
+    f_render_panel();
+    return true;
+};
+
+// Shows the crown o_crown under s_name ('' for a new one): settings the script no longer
+// has, or no longer in that kind, are left at its defaults.
+let f_show_crown = function(s_name, o_crown){
+    o_state.o_v__by_name = { ...o_state.o_v__default };
+    let a_s_left = [];
+    for(let [s_setting, v] of Object.entries(o_crown.o_setting ?? {})){
+        if(s_setting in o_state.o_v__default && typeof v === typeof o_state.o_v__default[s_setting]){ o_state.o_v__by_name[s_setting] = v; }
+        else{ a_s_left.push(s_setting); }
+    }
+    for(let s_key of ['s_printer', 'b_tpu', 'b_nest']){
+        if(typeof o_crown[s_key] === typeof o_state[s_key]){ o_state[s_key] = o_crown[s_key]; }
+    }
+    if(!a_o_printer.some(function(o){ return o.s_key === o_state.s_printer; })){ o_state.s_printer = a_o_printer[0].s_key; }
+    o_state.s_project = s_name;
+    o_state.s_name__field = s_name;
+    o_state.s_project__saved = JSON.stringify(f_o_crown());
+    f_set_panel_message(a_s_left.length ? `${o_state.s_script} has no ${a_s_left.join(', ')}: left out.` : '');
+    o_state.b_framed = false;
+    f_save();
+    f_render_step();
+    f_render_panel();
+    f_schedule();
+};
+
+let f_new_crown = function(){
+    f_show_crown('', { o_setting: o_state.o_v__default, s_printer: o_state.s_printer, b_tpu: o_state.b_tpu, b_nest: o_state.b_nest });
+};
+
+// Runs f, after asking what to do with unsaved changes if there are any.
+let f_ask_first = function(f){
+    if(!f_b_changed()){ f(); return; }
+    o_state.f_after_ask = f;
+    f_render_panel();
+};
+
+let f_delete_project = async function(s_name){
+    let o_response = await fetch(`/api/project/${encodeURIComponent(s_name)}`, { method: 'DELETE' });
+    if(!o_response.ok){
+        f_set_panel_message((await o_response.json()).s_message, true);
+    } else{
+        f_set_panel_message(`“${s_name}” deleted.`);
+        // the open one stays on screen, not saved; Save brings it back
+        if(s_name === o_state.s_project){
+            o_state.s_project = '';
+            o_state.s_project__saved = '';
+            f_save();
+        }
+    }
+    o_state.s_delete = '';
+    await f_load_projects().catch(function(){});
+    f_render_panel();
+};
+
+let f_s_printer__short = function(s_printer){
+    return { toolchanger: 'toolchanger 256', single: '330 × 320' }[s_printer] ?? s_printer;
+};
+
+let f_render_panel = function(){
+    el_panel.classList.toggle('on', o_state.b_panel);
+    if(!o_state.b_panel){ el_panel.replaceChildren(); return; }
+    let el_name = el('input', { type: 'text', value: o_state.s_name__field, placeholder: 'a name, e.g. Anna 2026', maxLength: 64 });
+    el_name.addEventListener('input', function(){ o_state.s_name__field = el_name.value; });
+    el_name.addEventListener('keydown', function(o_event){ if(o_event.key === 'Enter'){ f_save_project(el_name.value); } });
+    let el_save = el('button', { textContent: 'Save' });
+    el_save.addEventListener('click', function(){ f_save_project(el_name.value); });
+    let el_close = el('button', { className: 'link close', textContent: '×', title: 'Close' });
+    el_close.addEventListener('click', function(){ o_state.b_panel = false; f_render_panel(); });
+    let a_el = [
+        el('div', { className: 'panel_head' }, [el('h3', { textContent: 'Project' }), el_close]),
+        el('div', { className: 'save_row' }, [el_name, el_save]),
+        el('p', { className: 'hint', textContent: o_state.s_project
+            ? (f_b_changed() ? `“${o_state.s_project}” has unsaved changes. Save keeps them under the name above; a new name saves a new project.` : `“${o_state.s_project}” is saved.`)
+            : 'Not saved yet: give it a name, for the person who wears it.' })
+    ];
+    if(o_state.s_panel_message){ a_el.push(el('p', { className: o_state.b_panel_error ? 'panel_message error' : 'panel_message', textContent: o_state.s_panel_message })); }
+    if(o_state.f_after_ask){
+        let f_go = o_state.f_after_ask;
+        let f_end = function(){ o_state.f_after_ask = null; f_render_panel(); };
+        let el_first = el('button', { textContent: 'Save first' });
+        el_first.addEventListener('click', async function(){
+            if(!o_state.s_name__field.trim()){ f_set_panel_message('Give it a name first.', true); f_render_panel(); return; }
+            if(await f_save_project(o_state.s_name__field)){ o_state.f_after_ask = null; f_go(); }
+        });
+        let el_discard = el('button', { className: 'second', textContent: 'Discard' });
+        el_discard.addEventListener('click', function(){ o_state.f_after_ask = null; f_go(); });
+        let el_cancel = el('button', { className: 'quiet', textContent: 'Cancel' });
+        el_cancel.addEventListener('click', f_end);
+        a_el.push(el('div', { className: 'ask' }, [el('b', { textContent: 'Unsaved changes.' }), el('div', { className: 'ask_row' }, [el_first, el_discard, el_cancel])]));
+    }
+    let el_new = el('button', { className: 'second', textContent: 'New project' });
+    el_new.addEventListener('click', function(){ f_ask_first(f_new_crown); });
+    a_el.push(el_new, el('h3', { textContent: 'Saved' }));
+    if(!o_state.a_o_project.length){ a_el.push(el('p', { className: 'hint', textContent: 'No saved projects yet.' })); }
+    a_el.push(el('div', { className: 'saved_list' }, o_state.a_o_project.map(function(o_crown){
+        let o_v = o_crown.o_setting ?? {};
+        let el_open = el('button', { className: 'saved' + (o_crown.s_name === o_state.s_project ? ' on' : '') }, [
+            el('b', { textContent: o_crown.s_name }),
+            el('small', { textContent: [`${o_v.head_circumference ?? '?'} mm round`, `${o_v.candle_count ?? '?'} candles`, f_s_printer__short(o_crown.s_printer),
+                o_crown.s_script !== o_state.s_script ? `saved with ${o_crown.s_script}` : ''].filter(Boolean).join(' · ') })
+        ]);
+        el_open.addEventListener('click', function(){
+            f_ask_first(async function(){
+                let o_response = await fetch(`/api/project/${encodeURIComponent(o_crown.s_name)}`);
+                let o_body = await o_response.json();
+                if(!o_response.ok){ f_set_panel_message(o_body.s_message, true); f_render_panel(); return; }
+                f_show_crown(o_body.s_name, o_body);
+            });
+        });
+        if(o_state.s_delete === o_crown.s_name){
+            let el_yes = el('button', { className: 'danger', textContent: 'Delete' });
+            el_yes.addEventListener('click', function(){ f_delete_project(o_crown.s_name); });
+            let el_no = el('button', { className: 'quiet', textContent: 'Keep' });
+            el_no.addEventListener('click', function(){ o_state.s_delete = ''; f_render_panel(); });
+            return el('div', { className: 'saved_row' }, [el_open, el_yes, el_no]);
+        }
+        let el_delete = el('button', { className: 'link', textContent: '×', title: `Delete “${o_crown.s_name}”` });
+        el_delete.addEventListener('click', function(){ o_state.s_delete = o_crown.s_name; f_render_panel(); });
+        return el('div', { className: 'saved_row' }, [el_open, el_delete]);
+    })));
+    el_panel.replaceChildren(...a_el);
+};
+
+el_project.addEventListener('click', async function(){
+    o_state.b_panel = !o_state.b_panel;
+    if(o_state.b_panel){
+        o_state.s_name__field = o_state.s_project || o_state.s_name__field;
+        f_set_panel_message('');
+        await f_load_projects().catch(function(o_error){ f_set_panel_message(o_error.message, true); });
+    }
+    f_render_panel();
+});
+
+document.addEventListener('keydown', function(o_event){
+    if((o_event.ctrlKey || o_event.metaKey) && o_event.key.toLowerCase() === 's'){
+        o_event.preventDefault();
+        if(o_state.s_project){ f_save_project(o_state.s_project).then(f_render_project_button); return; }
+        o_state.b_panel = true;
+        f_load_projects().catch(function(){}).then(function(){
+            f_render_panel();
+            el_panel.querySelector('input')?.focus();
+        });
+    }
+    if(o_event.key === 'Escape' && o_state.b_panel){
+        o_state.b_panel = false;
+        f_render_panel();
+    }
+});
+
 // ---- start ----
 
 let f_start = async function(){
@@ -780,6 +1016,7 @@ let f_start = async function(){
         el('header', {}, [
             el('h1', {}, [el('span', { className: 'mark', textContent: 'VeryOS' }), ' St. Lucia crown']),
             el_status,
+            el_project,
             el_reset,
             el_download__stl,
             el_download__3mf
@@ -787,7 +1024,8 @@ let f_start = async function(){
         el('div', { className: 'body' }, [
             el('aside', {}, [el_nav, el_step, el_next]),
             el('main', {}, [el_canvas, el_toolbar, el_facts, el('div', { className: 'bottom' }, [el_messages, el_legend])])
-        ])
+        ]),
+        el_panel
     );
     o_viewer = f_o_viewer(el_canvas);
     let o_response = await fetch('/api/setting');
@@ -809,6 +1047,11 @@ let f_start = async function(){
     }
     if(!a_o_printer.some(function(o){ return o.s_key === o_state.s_printer; })){ o_state.s_printer = a_o_printer[0].s_key; }
     if(!a_o_step.some(function(o){ return o.s_key === o_state.s_step; })){ o_state.s_step = 'head'; }
+    // the open saved crown, and what it was when saved; a first start is a new crown
+    o_state.s_project = typeof o_saved.s_project === 'string' ? o_saved.s_project : '';
+    o_state.s_name__field = o_state.s_project;
+    o_state.s_project__saved = typeof o_saved.s_project__saved === 'string' ? o_saved.s_project__saved : JSON.stringify(f_o_crown());
+    f_render_project_button();
     f_render_step();
     f_render_toolbar();
     await f_update();
