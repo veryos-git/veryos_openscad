@@ -16,24 +16,26 @@ let a_o_printer = [
 ];
 // the script's filaments, in its order
 let o_o_material = {
-    pla: { s_name: 'PLA green', s_role: 'band', s_colour: '#2E7D4F', n_density: 1.24 },
-    tpu: { s_name: 'TPU', s_role: 'liner', s_colour: '#4A4A4A', n_density: 1.21 },
-    pla_white: { s_name: 'PLA white', s_role: 'candles', s_colour: '#F2EEE4', n_density: 1.24 },
-    pla_clear: { s_name: 'PLA clear', s_role: 'flames', s_colour: '#FFC94A', n_density: 1.24 }
+    pla: { s_name: 'PLA', s_role: 'band and screens', s_colour: '#2E7D4F', n_density: 1.24 },
+    tpu: { s_name: 'TPU', s_role: 'liner', s_colour: '#4A4A4A', n_density: 1.21 }
 };
+// the real candles and their flames, in the view only
+let s_colour__candle = '#8E1F2F';
+let s_colour__flame = '#FFC94A';
 let a_o_step = [
     { s_key: 'head', s_title: 'Head', a_s_group: ['Head'] },
-    { s_key: 'candles', s_title: 'Candles', a_s_group: ['Candles'] },
+    { s_key: 'candles', s_title: 'Candles', a_s_group: ['Candles', 'Holders', 'Wax screen'] },
     { s_key: 'crown', s_title: 'Crown', a_s_group: ['Band', 'Liner'] },
     { s_key: 'print', s_title: 'Print', a_s_group: ['Fits'] }
 ];
 let o_s_label = {
     head_circumference: 'Circumference', head_length: 'Length', head_width: 'Width', ease: 'Ease',
-    candle_count: 'Candles', candle_d: 'Diameter', candle_height: 'Height', led_d: 'LED rim', flame_height: 'Flame',
-    front: 'In front', band_height: 'Band height', band_wall: 'Band wall', socket_rise: 'Sockets above band',
+    candle_count: 'Candles', candle_d: 'Diameter', candle_height: 'Height', front: 'In front',
+    holder_wall: 'Holder wall', holder_fins: 'Fins', thread_pitch: 'Thread pitch', thread_length: 'Thread length',
+    screen_d: 'Screen', screen_wall: 'Screen wall', band_height: 'Band height', band_wall: 'Band wall',
     star_size: 'Star', rays: 'Rays', relief: 'Relief', liner_base: 'Strip', fin_depth: 'Fin depth', fin_pitch: 'Fin pitch',
-    fin_width: 'Fin width', liner_gap: 'Liner gap', socket_clearance: 'Socket clearance', socket_grip: 'Socket grip',
-    flame_clearance: 'Flame clearance'
+    fin_width: 'Fin width', liner_gap: 'Liner gap', holder_clearance: 'Holder clearance', holder_grip: 'Grip',
+    thread_clearance: 'Thread clearance'
 };
 // settings the page sets itself, not shown
 let o_s_hidden = new Set(['part', 'material', 'liner']);
@@ -169,7 +171,7 @@ let f_el__setting = function(o_setting){
             el_range.value = n;
             f_set(n);
         });
-        let b_count = /count/.test(s_name);
+        let b_count = /count|_fins$/.test(s_name);
         el_input = el('div', { className: 'number' }, [el_range, el_number, el('span', { className: 'unit', textContent: b_count ? '' : 'mm' })]);
     } else if(o_setting.s_kind === 'choice' && o_setting.a_o_option.length <= 3){
         el_input = el('div', { className: 'chips' }, o_setting.a_o_option.map(function(o_option){
@@ -257,11 +259,11 @@ let f_el__printer = function(){
             f_save();
             f_lay_out_and_show();
         });
-        a_el.push(el('label', { className: 'switch wide' }, [el_nest, el('span'), el('em', { textContent: 'Candles and flames inside the band: one plate' })]));
+        a_el.push(el('label', { className: 'switch wide' }, [el_nest, el('span'), el('em', { textContent: 'Wax screens inside the band: one plate' })]));
     }
     a_el.push(el('p', { className: 'hint', textContent: f_s_liner() === 'none'
         ? 'Without a liner the band\'s PLA sits on the head: choose ease 0 or a little more.'
-        : f_s_liner() === 'fused' ? 'Filaments: 1 PLA band, 2 TPU liner, 3 PLA candles, 4 PLA flames. With fewer tools, give candles or flames the band\'s PLA in the slicer.'
+        : f_s_liner() === 'fused' ? 'Filaments: 1 PLA for band and screens, 2 TPU for the liner.'
             : 'Each plate holds one filament: print them one after another, then press the liner into the band, fins inwards.' }));
     return f_el__card('Printer', a_el);
 };
@@ -306,6 +308,11 @@ let f_render_step = function(){
     let o_step = a_o_step.find(function(o){ return o.s_key === o_state.s_step; });
     let a_el = [];
     if(o_step.s_key === 'head'){ a_el.push(f_el__measure_guide()); }
+    if(o_step.s_key === 'candles'){
+        a_el.push(f_el__card('Real candles', [el('p', { className: 'hint', textContent:
+            'Each holder takes a candle between its fins and carries a wax screen, screwed down onto it until it sits on the collar. '
+            + 'PLA softens at about 60 °C: burn the candles only while someone watches, never down to the screens.' })]));
+    }
     if(o_step.s_key === 'print'){ a_el.push(f_el__printer()); }
     for(let s_group of o_step.a_s_group){
         if(s_group === 'Liner' && f_s_liner() === 'none'){ continue; }
@@ -475,8 +482,9 @@ let f_update = async function(){
             ['band', 'pla'],
             ...(s_liner === 'fused' ? [['band', 'tpu']] : []),
             ...(s_liner === 'separate' ? [['liner', 'tpu']] : []),
-            ['candle', 'pla_white'],
-            ['flame', 'pla_clear']
+            ['screen', 'pla'],
+            ['candles', 'all'],
+            ['flames', 'all']
         ];
         let a_o = await Promise.all(a_o_job.map(function([s_part, s_material]){ return f_o_mesh__from_server(o_setting, s_part, s_material); }));
         if(n_generation !== o_state.n_cnt__generation){ return; }
@@ -506,8 +514,9 @@ let f_update = async function(){
             o_assembly: Object.fromEntries(a_s_material.map(function(s_material){ return [s_material, f_o_get('assembly', s_material).o_mesh]; })),
             o_band,
             o_liner: s_liner === 'separate' ? f_o_piece('liner', [{ s_material: 'tpu', o_mesh: f_o_get('liner', 'tpu').o_mesh }]) : null,
-            o_candle: f_o_piece('candle', [{ s_material: 'pla_white', o_mesh: f_o_get('candle', 'pla_white').o_mesh }]),
-            o_flame: f_o_piece('flame', [{ s_material: 'pla_clear', o_mesh: f_o_get('flame', 'pla_clear').o_mesh }]),
+            o_screen: f_o_piece('screen', [{ s_material: 'pla', o_mesh: f_o_get('screen', 'pla').o_mesh }]),
+            o_candles: f_o_get('candles', 'all').o_mesh,
+            o_flames: f_o_get('flames', 'all').o_mesh,
             n_cnt__candle: o_state.o_v__by_name.candle_count,
             a_s_material
         };
@@ -561,10 +570,7 @@ let f_o_plate = function(o_result){
         n_cnt__plate += o_layout.n_cnt__plate;
     };
     let n_cnt = o_result.n_cnt__candle;
-    let a_o_small = [
-        ...Array.from({ length: n_cnt }, function(){ return o_result.o_candle; }),
-        ...Array.from({ length: n_cnt }, function(){ return o_result.o_flame; })
-    ];
+    let a_o_small = Array.from({ length: n_cnt }, function(){ return o_result.o_screen; });
     let o_place__band = f_place_alone(o_result.o_band);
     if(o_printer.b_multi){
         let a_o_left = a_o_small;
@@ -582,13 +588,12 @@ let f_o_plate = function(o_result){
                 a_o_place.push({ o_piece, n_plate: o_place__band.n_plate,
                     n_x: o_place__band.n_x + n_x * n_cos - n_y * n_sin, n_y: o_place__band.n_y + n_x * n_sin + n_y * n_cos, n_deg: 0 });
             });
-            if(a_o_left.length){ a_s_problem.push(`${a_o_left.length} of the candles and flames do not fit inside the band: they get a plate of their own.`); }
+            if(a_o_left.length){ a_s_problem.push(`${a_o_left.length} of the wax screens do not fit inside the band: they get a plate of their own.`); }
         }
         f_place_rows(a_o_left);
     } else{
         if(o_result.o_liner){ f_place_alone(o_result.o_liner); }
-        f_place_rows(a_o_small.slice(0, n_cnt));
-        f_place_rows(a_o_small.slice(n_cnt));
+        f_place_rows(a_o_small);
     }
     let a_o_object = a_o_place.map(function(o_place){
         let [n_x0, n_y0] = f_a_n__plate_corner(o_place.n_plate, n_cnt__plate, n_w, n_d);
@@ -657,21 +662,25 @@ let f_show = function(){
         for(let [s_material, o_mesh] of Object.entries(o_result.o_assembly)){
             if(!o_mesh){ continue; }
             a_o_mesh.push({ ...o_mesh, a_n_move: [0, 0, n_z__crown], a_n_colour: f_a_n__colour(o_o_material[s_material].s_colour),
-                n_emit: s_material === 'pla_clear' && b_lit ? 1 : 0, n_spec: s_material === 'pla' ? 0.3 : 0.15 });
+                n_spec: s_material === 'pla' ? 0.3 : 0.15 });
         }
+        a_o_mesh.push({ ...o_result.o_candles, a_n_move: [0, 0, n_z__crown], a_n_colour: f_a_n__colour(s_colour__candle), n_spec: 0.2 });
+        a_o_mesh.push({ ...o_result.o_flames, a_n_move: [0, 0, n_z__crown], a_n_colour: f_a_n__colour(s_colour__flame), n_emit: b_lit ? 1 : 0 });
         o_viewer.f_set_meshes(a_o_mesh);
         o_viewer.f_set_lines([{ a_n_pos: f_a_n__ellipse_dashes(n_a * 1.004 + 0.5, n_b * 1.004 + 0.5, 0), a_n_colour: f_a_n__colour('#F0B750') }]);
-        let a_a_n__flame = o_result.o_assembly.pla_clear ? f_a_a_n__body_middle(o_result.o_assembly.pla_clear).map(function(a_n){ return [a_n[0], a_n[1], a_n[2] + n_z__crown]; }) : [];
-        o_viewer.f_set_flames(b_lit ? a_a_n__flame : [], Math.max(18, 2.4 * o_v.candle_d));
+        let a_a_n__flame = f_a_a_n__body_middle(o_result.o_flames).map(function(a_n){ return [a_n[0], a_n[1], a_n[2] + n_z__crown]; });
+        o_viewer.f_set_flames(b_lit ? a_a_n__flame : [], Math.max(18, 1.8 * o_v.candle_d));
         if(!o_state.b_framed){
-            o_viewer.f_frame([-n_a, -n_b, -1.25 * o_result.a_n_head[2]], [n_a, n_b, n_z__crown + o_v.candle_height + o_v.flame_height + 10], 'three_quarter', 1.6);
+            let n_z__top = f_a_n__box([o_result.o_flames])[1][2];
+            o_viewer.f_frame([-n_a, -n_b, -1.25 * o_result.a_n_head[2]], [n_a, n_b, n_z__crown + n_z__top + 10], 'three_quarter', 1.6);
             o_state.b_framed = true;
         }
         el_legend.replaceChildren(
             el('span', {}, [el('i', { style: 'background:#F0B750' }), 'measuring line']),
             ...o_result.a_s_material.map(function(s_material){
                 return el('span', {}, [el('i', { style: `background:${o_o_material[s_material].s_colour}` }), o_o_material[s_material].s_role]);
-            })
+            }),
+            el('span', {}, [el('i', { style: `background:${s_colour__candle}` }), 'candles, not printed'])
         );
     } else{
         let o_plate = o_result.o_plate;
@@ -728,8 +737,10 @@ let f_render_facts = function(){
     let o_band = o_result.o_band;
     a_el.push(el('div', {}, [el('b', { textContent: 'Band ' }), `${f_s_mm(o_band.a_n_size[0])} × ${f_s_mm(o_band.a_n_size[1])}` +
         (o_result.o_plate?.n_deg__band ? `, turned ${o_result.o_plate.n_deg__band}° on the bed` : '')]));
-    // the candles stand on the sockets' floor, 1.2 above the band's underside
-    a_el.push(el('div', {}, [el('b', { textContent: 'Height ' }), `${f_s_mm(Math.max(o_v.band_height + o_v.socket_rise, 1.2 + o_v.candle_height + o_v.flame_height))} over all`]));
+    // the crown alone, then with the candles and their flames
+    let n_z__crown = o_v.band_height + o_v.thread_length;
+    let n_z__flame = f_a_n__box([o_result.o_flames])[1][2];
+    a_el.push(el('div', {}, [el('b', { textContent: 'Height ' }), `${f_s_mm(n_z__crown)} the crown, ${f_s_mm(n_z__flame)} with the flames`]));
     let n_gram = (o_result.a_o_filament ?? []).reduce(function(n, o){ return n + o.n_gram; }, 0);
     a_el.push(el('div', {}, [el('b', { textContent: 'Weight ' }), `at most ${Math.round(n_gram)} g`]));
     el_facts.replaceChildren(...a_el);
@@ -764,7 +775,7 @@ el_download__3mf.addEventListener('click', async function(){
 
 el_download__stl.addEventListener('click', async function(){
     let o_result = o_state.o_result;
-    let a_o_piece = [o_result.o_band, o_result.o_liner, o_result.o_candle, o_result.o_flame].filter(Boolean);
+    let a_o_piece = [o_result.o_band, o_result.o_liner, o_result.o_screen].filter(Boolean);
     let a_o_file = [];
     for(let o_piece of a_o_piece){
         for(let o_part of o_piece.a_o_part){
@@ -774,7 +785,7 @@ el_download__stl.addEventListener('click', async function(){
     }
     let s_readme = [
         `St. Lucia crown, ${o_state.s_script}`,
-        `Each STL stands as it prints. Print ${o_result.n_cnt__candle} candles and ${o_result.n_cnt__candle} flames.`,
+        `Each STL stands as it prints. Print ${o_result.n_cnt__candle} wax screens and screw one onto each holder.`,
         o_result.s_liner === 'fused' ? 'band_pla.stl and band_tpu.stl are one object: load both as parts of it, TPU on the TPU filament.' : '',
         o_result.s_liner === 'separate' ? 'Print liner_tpu.stl in TPU and press it into the band, fins inwards.' : '',
         `Settings: ${JSON.stringify(f_o_setting__changed())}`
@@ -795,7 +806,7 @@ el_reset.addEventListener('click', function(){
 let o_regex__name = /^[\p{L}\p{N}_](?:[\p{L}\p{N} _-]{0,62}[\p{L}\p{N}_-])?$/u;
 
 // The crown on screen as it is saved: every setting the page shows, the printer, the
-// liner switch and where candles and flames go.
+// liner switch and where the wax screens go.
 let f_o_crown = function(){
     let o_setting = {};
     for(let o_group of o_state.a_o_group){

@@ -78,7 +78,7 @@ Deno.test('a band turns to fit the bed', function(){
     assert(o_box.n_w < 246 && Math.abs(o_box.n_cx) < 0.5, `turned box ${o_box.n_w}`);
 });
 
-Deno.test('candles and flames stand inside the band, apart', function(){
+Deno.test('round pieces stand inside the band, apart', function(){
     let a_n_r = [8, 8, 8, 8, 8, 8, 8, 5.4, 5.4, 5.4, 5.4, 5.4, 5.4, 5.4];
     let a_a_n = f_a_a_n__inside(98, 78, a_n_r, 5);
     assert(a_a_n.every(Boolean), 'all fit');
@@ -108,11 +108,12 @@ Deno.test('the script\'s settings, as the page reads them', async function(){
     }
     let s_script = a_s.sort(function(s_a, s_b){ return s_a.localeCompare(s_b, 'en', { numeric: true }); }).pop();
     let a_o_group = f_a_o_group__from_scad(await Deno.readTextFile(new URL(`../../${s_script}`, import.meta.url)));
-    assertEquals(a_o_group.map(function(o){ return o.s_title; }), ['View', 'Head', 'Candles', 'Band', 'Liner', 'Fits']);
-    assertEquals(f_a_s_material(a_o_group), ['pla', 'tpu', 'pla_white', 'pla_clear']);
+    assertEquals(a_o_group.map(function(o){ return o.s_title; }), ['View', 'Head', 'Candles', 'Holders', 'Wax screen', 'Band', 'Liner', 'Fits']);
+    assertEquals(f_a_s_material(a_o_group), ['pla', 'tpu']);
     let o_setting = f_o_setting__by_name(a_o_group);
     assertEquals(o_setting.liner.a_o_option.map(function(o){ return o.v; }), ['fused', 'separate', 'none']);
-    for(let s_name of ['head_circumference', 'head_length', 'head_width', 'ease', 'candle_count', 'candle_d', 'candle_height', 'band_height']){
+    assertEquals([o_setting.head_circumference.v_default, o_setting.candle_d.v_default, o_setting.band_wall.v_default, o_setting.holder_wall.v_default], [570, 22, 0.8, 0.8]);
+    for(let s_name of ['head_circumference', 'head_length', 'head_width', 'ease', 'candle_count', 'candle_d', 'screen_d', 'thread_pitch', 'band_height']){
         assert(o_setting[s_name]?.s_kind === 'number' && o_setting[s_name].n_min !== undefined, `${s_name} has a range`);
     }
 });

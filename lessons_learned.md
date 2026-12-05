@@ -8,6 +8,8 @@ Diameter clearance = added to the hole diameter, not per side.
 
 | Date | Fit | Part | Hole | Result | Printer / material |
 |---|---|---|---|---|---|
+| 2026-12-05 | Real dinner candle Ø22 (Migros Stabkerze, chamfered foot) pushed 37 deep into a PLA cup between 8 fins 1.2 to 0.6 wide, printed standing | candle_crown_st_luzia V2, candle in holder | bore +1.0 (`holder_clearance`), the fins' tips −0.6 (`holder_grip`): 0.3 into the wax per side | untested | ? |
+| 2026-12-05 | Wax screen's hub (internal thread, wall 0.8) screwed onto a holder's external thread Ø26.2 × 2, 45° flanks, both printed standing, on a wall of 0.8 under the thread's root, 8 long; per side | candle_crown_st_luzia V2, screen on holder | 0.25 (`thread_clearance`), as the nuts of fdm_optimized_screws | untested | ? |
 | 2026-12-05 | Printed candle Ø16 standing 30 deep in an upright socket, held by three triangular ribs 1.2 wide at their foot | candle_crown_st_luzia V1, candle in band | bore +0.6, the ribs' tips +0.1 (`socket_grip`), as the turntable's cap | untested | ? |
 | 2026-12-05 | Flame's spigot (tube 7.8 × 6) pushed into the candle's bore, both printed standing, held by friction | candle_crown_st_luzia V1, flame in candle | +0.1 (`flame_clearance`) | untested | ? |
 | 2026-12-05 | TPU strip 1.2 with fins, a closed ring printed alone, pressed into a channel behind a lip of 1.0 at the top (45° under it) and one at the bottom, per side | candle_crown_st_luzia V1, liner = separate | 0.2 (`liner_gap`); fused (toolchanger) 0 | untested | ? |
@@ -96,6 +98,7 @@ Diameter clearance = added to the hole diameter, not per side.
 
 ## Rules
 
+- A chamfer made by intersecting a thread with a cone keeps only what lies inside the cone: a cone 10 high on a thread 20 long cut its lower half off and left the rest floating, 8 bodies in one band. Give the cone the thread's whole length (candle_crown_st_luzia V2, 2026-12-05; mesh).
 - A lead-in cone whose bottom ring has the bore's own facets, on the bore's edge, gives zero-area triangles under Manifold where the two meet: 448 in a crown's seven sockets. Start the cone inside the bore and turn it half a facet (`rotate(180 / $fn)`), so that its edges cross the bore's (candle_crown_st_luzia V1, 2026-12-05; mesh).
 - A chain link that stands on a wide base folds far only away from the bed: 95° against 22° for Onshape's `sturdy_ang3 - widebase`, where the base meets the next loop. A hanging figure whose limbs leave its sides prints belly up, so that they fold down (fdm_marionettes marionette V1, 2026-12-03; model).
 - `minkowski()` of a body with a hole takes minutes, with Manifold too: 2 min 38 s for one chain link. It distributes over union: cut the body, smaller by the radius, into convex pieces and round each: 0.8 s, 50 s in OpenSCAD 2021.01, the same body. A round wall that is not convex stands as planes that touch it (marionette V1, 2026-12-03; model).

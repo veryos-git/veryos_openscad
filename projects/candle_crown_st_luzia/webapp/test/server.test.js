@@ -49,14 +49,14 @@ Deno.test({ name: 'server renders the crown\'s parts and keeps saved crowns', sa
 
         let o_setting = await (await fetch(`${s_url}/api/setting`)).json();
         assert(/^candle_crown_st_luzia_veryos_V\d+\.scad$/.test(o_setting.s_script), o_setting.s_script);
-        assertEquals(o_setting.a_s_material, ['pla', 'tpu', 'pla_white', 'pla_clear']);
+        assertEquals(o_setting.a_s_material, ['pla', 'tpu']);
 
-        // fused: the band's TPU is the liner in place; the candle has no TPU
+        // fused: the band's TPU is the liner in place; the screen has no TPU
         let o_tpu = await f_o_post({ o_setting: { liner: 'fused' }, s_part: 'band', s_material: 'tpu' });
         assertEquals(o_tpu.n_status, 200);
         assert(f_n_volume(f_o_mesh(o_tpu.o.s_stl)) > 1000, 'the liner');
         assert(o_tpu.o.a_s_echo.some(function(s){ return s.startsWith('crown = ['); }), 'the crown\'s echo');
-        let o_none = await f_o_post({ o_setting: { liner: 'fused' }, s_part: 'candle', s_material: 'tpu' });
+        let o_none = await f_o_post({ o_setting: { liner: 'fused' }, s_part: 'screen', s_material: 'tpu' });
         assertEquals(o_none.o.s_stl, '');
 
         // a separate liner stands on the bed
@@ -66,10 +66,13 @@ Deno.test({ name: 'server renders the crown\'s parts and keeps saved crowns', sa
         for(let n_off = 2; n_off < o_mesh.a_n_pos.length; n_off += 3){ n_z0 = Math.min(n_z0, o_mesh.a_n_pos[n_off]); }
         assert(Math.abs(n_z0) < 1e-4, `the liner's underside at ${n_z0}`);
 
-        // a candle of 20 × 80: its volume grows with it
-        let o_candle = await f_o_post({ o_setting: { candle_d: 20, candle_height: 80 }, s_part: 'candle', s_material: 'pla_white' });
-        let n_volume = f_n_volume(f_o_mesh(o_candle.o.s_stl));
-        assert(n_volume > 0.8 * Math.PI * 100 * 80 && n_volume < Math.PI * 100 * 80, `candle ${n_volume}`);
+        // a wax screen, larger with a larger rim; the real candles for the view, 7 of 20 × 80
+        let n_screen = f_n_volume(f_o_mesh((await f_o_post({ o_setting: {}, s_part: 'screen', s_material: 'pla' })).o.s_stl));
+        let n_screen__large = f_n_volume(f_o_mesh((await f_o_post({ o_setting: { screen_d: 70 }, s_part: 'screen', s_material: 'pla' })).o.s_stl));
+        assert(n_screen > 1000 && n_screen__large > n_screen, `screens ${n_screen}, ${n_screen__large}`);
+        let o_candles = await f_o_post({ o_setting: { candle_d: 20, candle_height: 80 }, s_part: 'candles', s_material: 'all' });
+        let n_volume = f_n_volume(f_o_mesh(o_candles.o.s_stl));
+        assert(Math.abs(n_volume - 7 * Math.PI * 100 * 80) < 0.02 * n_volume, `candles ${n_volume}`);
 
         // refused
         assertEquals((await f_o_post({ o_setting: { head_circumference: 2000 }, s_part: 'band', s_material: 'pla' })).n_status, 400);
@@ -80,7 +83,7 @@ Deno.test({ name: 'server renders the crown\'s parts and keeps saved crowns', sa
         assertEquals((await fetch(`${s_url}/%2e%2e%2fdeno.json`)).status, 404);
 
         // saved crowns: new, listed, again, read, deleted
-        let o_crown = { s_printer: 'single', b_tpu: true, b_nest: false, o_setting: { head_circumference: 540, candle_count: 5, front: 'candle' } };
+        let o_crown = { s_printer: 'single', b_tpu: true, b_nest: false, o_setting: { head_circumference: 565, candle_count: 5, front: 'candle' } };
         assertEquals((await f_o_send('GET', '')).n_status, 400);
         let o_new = await f_o_send('POST', 'Anna 2026', o_crown);
         assertEquals(o_new.n_status, 201);

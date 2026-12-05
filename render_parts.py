@@ -27,12 +27,11 @@ PROJECTS = {
             ("demo", "Test bar with the joints cut", {"part": "demo"}),
             ("cutter", "Cutter, subtracted from a model", {"part": "cutter"}),
             ("keep", "Box minus the cutter", {"part": "keep"})])],
-    "candle_crown_st_luzia": [("candle_crown_st_luzia_veryos_V1.scad", [
-        ("assembly", "Crown as worn, on a dummy head", {"part": "assembly"}),
-        ("band", "Band as it prints, the TPU liner fused in", {"part": "band"}),
+    "candle_crown_st_luzia": [("candle_crown_st_luzia_veryos_V2.scad", [
+        ("assembly", "Crown as worn, real candles, on a dummy head", {"part": "assembly"}),
+        ("band", "Band with the candle holders as it prints, the TPU liner fused in", {"part": "band"}),
         ("liner", "Liner as it prints (liner = separate)", {"part": "liner", "liner": "separate"}),
-        ("candle", "Candle standing as it prints", {"part": "candle"}),
-        ("flame", "Flame on its spigot as it prints", {"part": "flame"})])],
+        ("screen", "Wax screen standing on its hub as it prints", {"part": "screen"})])],
     "decorative_pillars": [("decorative_pillarsV1.scad",
         [("grid", "Shafts in rows, orders in columns", {"view": "grid"})] + [
         (f"{shaft}_{order}", f"shaft = {shaft}, order = {order}",
