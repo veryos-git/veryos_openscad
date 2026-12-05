@@ -27,6 +27,12 @@ PROJECTS = {
             ("demo", "Test bar with the joints cut", {"part": "demo"}),
             ("cutter", "Cutter, subtracted from a model", {"part": "cutter"}),
             ("keep", "Box minus the cutter", {"part": "keep"})])],
+    "candle_crown_st_luzia": [("candle_crown_st_luzia_veryos_V1.scad", [
+        ("assembly", "Crown as worn, on a dummy head", {"part": "assembly"}),
+        ("band", "Band as it prints, the TPU liner fused in", {"part": "band"}),
+        ("liner", "Liner as it prints (liner = separate)", {"part": "liner", "liner": "separate"}),
+        ("candle", "Candle standing as it prints", {"part": "candle"}),
+        ("flame", "Flame on its spigot as it prints", {"part": "flame"})])],
     "decorative_pillars": [("decorative_pillarsV1.scad",
         [("grid", "Shafts in rows, orders in columns", {"view": "grid"})] + [
         (f"{shaft}_{order}", f"shaft = {shaft}, order = {order}",
@@ -122,6 +128,7 @@ PREVIEW |= {("multimaterial_tpu_pla_ball_joints", name) for name in "types print
 PREVIEW |= {("paper_light_box", name) for name in "section assembly_puck section_puck".split()}
 PREVIEW |= {("video_light_softbox", name) for name in "frame_top frame_front screw".split()}
 PREVIEW |= {("motor_train", "section")}
+PREVIEW |= {("candle_crown_st_luzia", "band")}
 # 36 loose pieces: a full render in OpenSCAD 2021.01 joins them one by one.
 PREVIEW |= {("fdm_marionettes/marionette", name) for name in "puppet hanging joint_test".split()}
 # OpenSCAD looks from the front right, 35 degrees down. Tiles that hide their shape from there

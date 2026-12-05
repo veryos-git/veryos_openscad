@@ -8,6 +8,9 @@ Diameter clearance = added to the hole diameter, not per side.
 
 | Date | Fit | Part | Hole | Result | Printer / material |
 |---|---|---|---|---|---|
+| 2026-12-05 | Printed candle Ø16 standing 30 deep in an upright socket, held by three triangular ribs 1.2 wide at their foot | candle_crown_st_luzia V1, candle in band | bore +0.6, the ribs' tips +0.1 (`socket_grip`), as the turntable's cap | untested | ? |
+| 2026-12-05 | Flame's spigot (tube 7.8 × 6) pushed into the candle's bore, both printed standing, held by friction | candle_crown_st_luzia V1, flame in candle | +0.1 (`flame_clearance`) | untested | ? |
+| 2026-12-05 | TPU strip 1.2 with fins, a closed ring printed alone, pressed into a channel behind a lip of 1.0 at the top (45° under it) and one at the bottom, per side | candle_crown_st_luzia V1, liner = separate | 0.2 (`liner_gap`); fused (toolchanger) 0 | untested | ? |
 | 2026-12-03 | Print-in-place chain link: an upright eye (hole Ø4, ring 3 wide, Ø7) around the next link's bar (a wedge 2.3 × 2.4, corners 0.5) in a slot 2.8 × 5 through a loop that lies at 35° to the bed; all round | fdm_marionettes marionette V1, link (Onshape's `sturdy_ang3 - widebase`) | 0.5 at pitch 7.8; 0.2 at 7.5 and at 8.2 | untested. By the model free when moved 0.4 along an axis, touching at 0.55 to 0.65; the joint folds 95° away from the bed, 22° towards it, 32° sideways | ? |
 | 2026-12-03 | Lid strip 1.2 thick, round at radius 57.5, 120° long, sliding in a slot through the middle of a 5 thick rim, per side; its two edges beside the box's faces, each; the box printed standing, the slot's roof overhanging up to 42° | roundpurse V1, lid in box | slot 1.6 (0.2 per side), Onshape's value; edges 0.2 each, Onshape's lid is as wide as the room | untested. By the model free when moved 0.15, on the lips or a face at 0.25 | ? |
 | 2026-12-03 | Bead Ø2.0 along a lid's front edge, pushed under a rim's edge into a round notch Ø1.8 behind it; the lid can give way 0.2 | roundpurse V1, lid in box | bead 0.39 above the edge on its way in; in the notch 0.2 too high and 0.1 too wide at each side, Onshape's values | untested. By the model a squeeze that grows up to the closed place, no peak before it | ? |
@@ -93,6 +96,7 @@ Diameter clearance = added to the hole diameter, not per side.
 
 ## Rules
 
+- A lead-in cone whose bottom ring has the bore's own facets, on the bore's edge, gives zero-area triangles under Manifold where the two meet: 448 in a crown's seven sockets. Start the cone inside the bore and turn it half a facet (`rotate(180 / $fn)`), so that its edges cross the bore's (candle_crown_st_luzia V1, 2026-12-05; mesh).
 - A chain link that stands on a wide base folds far only away from the bed: 95° against 22° for Onshape's `sturdy_ang3 - widebase`, where the base meets the next loop. A hanging figure whose limbs leave its sides prints belly up, so that they fold down (fdm_marionettes marionette V1, 2026-12-03; model).
 - `minkowski()` of a body with a hole takes minutes, with Manifold too: 2 min 38 s for one chain link. It distributes over union: cut the body, smaller by the radius, into convex pieces and round each: 0.8 s, 50 s in OpenSCAD 2021.01, the same body. A round wall that is not convex stands as planes that touch it (marionette V1, 2026-12-03; model).
 - A sphere of few faces that rounds or grows a body leaves it too small: with `$fn = 16` its flat sides lie at r × cos(180 / $fn), 1.9 % short, and the link came out 1.3 % light. Give it r / cos(180 / $fn) (marionette V1, 2026-12-03; mesh).
